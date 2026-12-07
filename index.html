@@ -6,9 +6,6 @@
 <link rel="icon" href="data:,">
 <title>Эксперимент «Сосуды»</title>
 <style>
-/* ==================================================================
-   БЛОК 1: БАЗОВЫЕ СТИЛИ
-   ================================================================== */
 * { box-sizing: border-box; }
 body, input, button, select, textarea {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -24,7 +21,6 @@ body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-si
 h2, h3, .scale-text, .balance-text { text-wrap: balance; }
 h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 
-/* --- Сетка правил с иконками --- */
 .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
 .rule-item {
   display: flex; align-items: center; gap: 12px;
@@ -36,7 +32,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .rule-text { font-size: 0.9em; }
 .rule-text strong { color: #212529; }
 
-/* --- Общая компоновка задачи --- */
 .task-layout { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
 .jars-stage {
   display: flex; justify-content: center; align-items: flex-end;
@@ -44,7 +39,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   width: 100%;
 }
 
-/* --- Сосуд --- */
 .jar-wrapper {
   display: flex; flex-direction: column; align-items: center;
   width: 130px;
@@ -126,7 +120,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   color: #495057; text-align: center;
 }
 
-/* --- Зона слива --- */
 .drain-zone {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   padding: 12px 20px; margin-top: 18px;
@@ -143,14 +136,12 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   transform: scale(1.02); box-shadow: 0 4px 14px rgba(28,126,214,0.18);
 }
 
-/* --- Призрак при перетаскивании --- */
 .drag-ghost {
   position: fixed; pointer-events: none; z-index: 9999;
   border: 3px solid #1c7ed6; border-radius: 0 0 12px 12px;
   box-shadow: 0 12px 28px rgba(0,0,0,0.25);
 }
 
-/* --- Кнопки --- */
 .btn {
   background: #339af0; color: #fff; border: none; padding: 10px 24px;
   font-size: 1em; font-weight: bold; border-radius: 6px; cursor: pointer;
@@ -175,7 +166,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
 .btn-icon svg { width: 100%; height: 100%; }
 
-/* --- Формы --- */
 .form-group { margin-bottom: 12px; }
 .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9em; }
 .form-control { width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em; transition: border-color 0.15s, background 0.15s; }
@@ -184,7 +174,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .gender-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .gender-row label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
 
-/* --- Inline-ошибки в формах --- */
 .field-error {
   color: #c92a2a;
   font-size: 0.82em;
@@ -198,7 +187,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background: #fff5f5;
 }
 
-/* --- Шапка задачи и статус --- */
 .header-info {
   background: #f8f9fa; padding: 10px 15px; border-radius: 8px;
   margin-bottom: 10px; border: 1px solid #dee2e6; text-align: center; width: 100%;
@@ -215,11 +203,11 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   font-size: 0.9em; text-align: center;
 }
 
-/* --- Опросник --- */
 .scale-card {
   background: #f8f9fa; border-left: 4px solid #339af0;
   padding: 12px 16px; border-radius: 0 8px 8px 0;
   margin-bottom: 12px; text-align: left;
+  transition: background 0.2s, border-color 0.2s;
 }
 .scale-card.unanswered { border-left-color: #fa5252; background: #fff5f5; }
 .scale-text { font-weight: 500; margin-bottom: 8px; font-size: 0.95em; color: #212529; }
@@ -228,10 +216,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .radio-option input { width: 16px; height: 16px; margin-bottom: 2px; accent-color: #1c7ed6; cursor: pointer; }
 .radio-option span { font-size: 0.85em; font-weight: 600; color: #495057; }
 
-/* --- Футер задачи --- */
 .footer-controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; margin-top: 14px; }
 
-/* --- Toast --- */
 .toast-alert {
   position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
   background: #868e96; color: white; padding: 12px 24px;
@@ -241,7 +227,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 }
 @keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 15px; opacity: 1; } }
 
-/* --- Модальное окно инструкции --- */
 .modal-overlay {
   position: fixed; inset: 0;
   background: rgba(0,0,0,0.5);
@@ -268,6 +253,14 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 }
 .modal-close:hover { background: #f1f3f5; color: #212529; }
 
+#send-status {
+  display: none;
+  margin-top: 12px;
+  font-size: 0.85em;
+  font-weight: 500;
+  text-align: center;
+}
+
 @media (max-width: 700px) {
   .jars-stage { gap: 12px; }
   .jar-wrapper { width: 100px; }
@@ -277,7 +270,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   .drain-zone { font-size: 0.8em; padding: 10px 12px; }
 }
 
-/* --- Отладка --- */
 #debug-next-btn {
   position: fixed; bottom: 10px; right: 10px; z-index: 9999;
   background: #f59f00; color: white; border: none; padding: 8px 16px;
@@ -298,14 +290,17 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 <div id="app"></div>
 <script>
 /* ==================================================================
-   БЛОК 2: КОНФИГУРАЦИЯ
+   КОНФИГУРАЦИЯ
    ================================================================== */
+// ↓ ВСТАВЬТЕ СЮДА ВАШ ACCESS KEY С web3forms.com (UUID-формат)
+var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
+
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
 var PRACTICE_TASKS = [
   { original_id: 1, a: 3, b: 20, c: 10, target: 7, type: 'practice_1step' },
   { original_id: 2, a: 4, b: 25, c: 9, target: 12, type: 'practice_2step' },
-  { original_id: 3, a: 4, b: 30, c: 11, target: 15, type: 'practice_3step' }
+  { original_id: 3, a: 4, b: 30, c: 11, target: 11, type: 'practice_3step' }
 ];
 
 var TASK_POOLS = {
@@ -351,6 +346,9 @@ var DANEK_SCALES = [
   { id: 'q7', text: 'Я с нетерпением жду следующего задания<br><span style="font-weight:normal; font-size:0.85em;">(1 — не согласен, 10 — согласен)</span>', min: 1, max: 10 }
 ];
 
+// Текст про инсайт — используется и на странице определения, и в модалке
+var INSIGHT_TEXT_HTML = '<strong>Инсайт</strong> — это чувство, которое вы можете испытывать, когда ответ внезапно приходит вам в голову, как будто из ниоткуда, и кажется очевидным. Самым ярким примером инсайта, описанным в литературе, является случай Архимеда, который внезапно понял, как решить задачу, и выскочил из ванны с криком «Эврика!». Мы не ожидаем, что в этом исследовании вы испытаете такие же сильные чувства. Однако, если при решении задачи вы испытали нечто похожее на внезапное озарение, отметьте это при ответе на вопросы ниже.';
+
 var EXP = {
   group: null,
   practiceTasks: [],
@@ -362,7 +360,7 @@ var EXP = {
 };
 
 /* ==================================================================
-   БЛОК 3: УТИЛИТЫ
+   УТИЛИТЫ
    ================================================================== */
 function shuffle(arr) {
   var a = arr.slice();
@@ -407,8 +405,15 @@ var ICONS = {
   warning: '<svg viewBox="0 0 24 24" fill="none" stroke="#e03131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
 };
 
+var INFO_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="10"/>' +
+    '<line x1="12" y1="16" x2="12" y2="12"/>' +
+    '<line x1="12" y1="8" x2="12.01" y2="8"/>' +
+  '</svg>';
+
 /* ==================================================================
-   БЛОК 4: ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
+   ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
    ================================================================== */
 function init() {
   var params = new URLSearchParams(location.search);
@@ -471,7 +476,7 @@ function debugNext() {
 }
 
 /* ==================================================================
-   БЛОК 5: ЭКРАНЫ ПРИВЕТСТВИЯ, АНКЕТА, ИНСТРУКЦИЯ
+   ЭКРАНЫ
    ================================================================== */
 function renderWelcome() {
   EXP.debugState = { type: 'welcome' };
@@ -665,8 +670,34 @@ function showInstructionsModal() {
   document.addEventListener('keydown', onEsc);
 }
 
+function showInsightModal() {
+  if (document.querySelector('.modal-overlay')) return;
+
+  var overlay = el('div', { class: 'modal-overlay' });
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) close();
+  });
+
+  var modal = el('div', { class: 'modal-content' },
+    el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
+    el('h3', { style: 'margin-top:0;' }, 'Что такое инсайт?'),
+    el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin-top:12px; line-height:1.5; font-size:0.95em;' },
+      el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML }))
+  );
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+  function close() {
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    document.removeEventListener('keydown', onEsc);
+  }
+  function onEsc(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onEsc);
+}
+
 /* ==================================================================
-   БЛОК 6: ЯДРО ЭКСПЕРИМЕНТА
+   ЯДРО ЭКСПЕРИМЕНТА
    ================================================================== */
 function renderTrial(phase, index) {
   EXP.debugState = { type: phase === 'practice' ? 'practice' : 'main', index: index };
@@ -687,9 +718,8 @@ function renderTrial(phase, index) {
   var maxPx = 130;
   var dragging = null;
 
-  var titleText = isPractice
-    ? 'Тренировка · Задача ' + (index + 1) + ' из ' + EXP.practiceTasks.length
-    : 'Задача ' + (index + 1) + ' из ' + EXP.mainTasks.length;
+  // Без счётчика прогресса
+  var titleText = isPractice ? 'Тренировка' : 'Задача';
 
   var TAP_SVG =
     '<svg viewBox="0 0 52 72" xmlns="http://www.w3.org/2000/svg">' +
@@ -712,13 +742,6 @@ function renderTrial(phase, index) {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
       '<path d="M3 5 V12 H10"/>' +
-    '</svg>';
-
-  var INFO_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<line x1="12" y1="16" x2="12" y2="12"/>' +
-      '<line x1="12" y1="8" x2="12.01" y2="8"/>' +
     '</svg>';
 
   var resetBtn = el('button', { class: 'btn-icon', title: 'Сбросить все сосуды', html: RESET_SVG, onclick: reset });
@@ -1028,7 +1051,7 @@ function renderTrial(phase, index) {
 }
 
 /* ==================================================================
-   БЛОК 7: ФИНАЛЬНЫЕ ЭКРАНЫ
+   ФИНАЛЬНЫЕ ЭКРАНЫ
    ================================================================== */
 function renderMainStart() {
   EXP.debugState = { type: 'mainStart' };
@@ -1054,8 +1077,7 @@ function renderInsightDef() {
       el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
       ' задачи. Сначала прочитайте короткое пояснение.'),
     el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin:16px 0; line-height:1.5; font-size:0.95em;' },
-      el('p', { style: 'margin:0; text-align:justify;' },
-        el('strong', null, 'Инсайт'), ' — это чувство, которое вы можете испытывать, когда ответ внезапно приходит вам в голову, как будто из ниоткуда, и кажется очевидным. Самым ярким примером инсайта, описанным в литературе, является случай Архимеда, который внезапно понял, как решить задачу, и выскочил из ванны с криком «Эврика!». Мы не ожидаем, что в этом исследовании вы испытаете такие же сильные чувства. Однако, если при решении задачи вы испытали нечто похожее на внезапное озарение, отметьте это при ответе на вопросы ниже.')),
+      el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML })),
     el('div', { class: 'center', style: 'margin-top:16px;' },
       el('button', { class: 'btn', onclick: function() { renderDanekScales(1); } }, 'Перейти к оценке'))));
 }
@@ -1079,6 +1101,15 @@ function renderDanekScales(pageIndex) {
 
   var cards = [];
   var container = el('div', null);
+  var infoBtn = el('button', { class: 'btn-icon', title: 'Что такое инсайт?', html: INFO_SVG, onclick: showInsightModal });
+  var statusBanner = el('div', { class: 'status-banner' });
+
+  var headerInfo = el('div', { class: 'header-info' },
+    el('div', { class: 'header-top', style: 'margin-bottom:0;' },
+      el('h3', null, 'Оценка решения'),
+      el('div', { style: 'display:flex; gap:6px;' }, infoBtn)
+    )
+  );
 
   currentScales.forEach(function(scale) {
     var card = el('div', { class: 'scale-card' });
@@ -1096,13 +1127,28 @@ function renderDanekScales(pageIndex) {
   });
 
   var submit = function() {
-    var allOk = true;
+    var firstUnanswered = null;
+    var unansweredCount = 0;
     cards.forEach(function(item) {
       var sel = document.querySelector('input[name="' + item.scale.id + '"]:checked');
-      if (!sel) { allOk = false; item.card.classList.add('unanswered'); }
-      else EXP.data.danek.responses[item.scale.id] = parseInt(sel.value, 10);
+      if (!sel) {
+        item.card.classList.add('unanswered');
+        if (!firstUnanswered) firstUnanswered = item.card;
+        unansweredCount++;
+      } else {
+        item.card.classList.remove('unanswered');
+        EXP.data.danek.responses[item.scale.id] = parseInt(sel.value, 10);
+      }
     });
-    if (!allOk) { alert('Пожалуйста, оцените все высказывания на этой странице.'); return; }
+    if (unansweredCount > 0) {
+      statusBanner.style.color = '#c92a2a';
+      statusBanner.textContent = 'Ответьте на все вопросы — без ответа: ' + unansweredCount;
+      if (firstUnanswered) {
+        firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    statusBanner.textContent = '';
     if (pageIndex === 1) renderDanekScales(2);
     else {
       EXP.data.danek.presentation_order = EXP.scaleOrder.map(function(s) { return s.id; }).join(' -> ');
@@ -1115,56 +1161,94 @@ function renderDanekScales(pageIndex) {
   var btnText = pageIndex === 1 ? 'Далее (осталось 3 вопроса)' : 'Завершить';
 
   show(el('div', { class: 'card' },
+    headerInfo,
     el('p', { style: 'font-size:0.95em; margin-bottom:16px;' },
       'Вспомните, какие чувства вы испытывали при решении ',
       el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
       ' задачи, и оцените приведенные ниже утверждения.'),
+    statusBanner,
     container,
     el('div', { class: 'center', style: 'margin-top:16px;' },
       el('button', { class: 'btn', onclick: submit }, btnText))));
 }
 
+/* ==================================================================
+   ДЕБРИФИНГ С ОТПРАВКОЙ
+   ================================================================== */
 function renderDebriefing() {
   EXP.debugState = { type: 'debriefing' };
   EXP.finished = true;
   save();
 
+  var statusEl = el('div', { id: 'send-status' });
+
   show(el('div', { class: 'card center', style: 'margin:20px auto;' },
     el('h2', { style: 'font-size:1.5em;' }, 'Спасибо за участие!'),
     el('p', null, 'Исследование завершено. Ваши ответы записаны и отправлены экспериментатору.'),
     el('p', { style: 'color:#868e96; font-size:0.9em;' }, 'Если у вас есть вопросы — свяжитесь с экспериментатором.'),
-    el('button', { class: 'btn btn-green', style: 'margin-top:16px;', onclick: downloadData }, 'Скачать копию данных (JSON)')));
+    el('button', { class: 'btn btn-green', style: 'margin-top:16px;', onclick: downloadData }, 'Скачать копию данных (JSON)'),
+    statusEl));
+
+  function setSendStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.style.color = type === 'error' ? '#c92a2a' : type === 'warn' ? '#e67700' : '#2b8a3e';
+    statusEl.style.display = 'block';
+  }
+
+  // Проверка ключа
+  var keyOk = WEB3FORMS_ACCESS_KEY
+    && WEB3FORMS_ACCESS_KEY.indexOf('ВСТАВЬТЕ') !== 0
+    && /^[0-9a-f-]{30,}$/i.test(WEB3FORMS_ACCESS_KEY);
+
+  if (!keyOk) {
+    console.error('[Web3Forms] Ключ не вставлен или не похож на UUID. Замените ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ_WEB3FORMS в переменной WEB3FORMS_ACCESS_KEY на ваш access_key с web3forms.com.');
+    setSendStatus('Отправка на сервер не настроена. Данные сохранены локально — скачайте копию.', 'warn');
+    return;
+  }
+
+  var payload = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
+    from_name: 'Эксперимент «Сосуды»',
+    email: 'noreply@web3forms.com',
+    group: EXP.data.group,
+    demographics: JSON.stringify(EXP.data.demographics, null, 2),
+    trials: JSON.stringify(EXP.data.trials, null, 2),
+    danek: JSON.stringify(EXP.data.danek, null, 2),
+    critical_solved: String(EXP.data.critical_solved),
+    full_data: JSON.stringify(EXP.data, null, 2)
+  };
+
+  console.log('[Web3Forms] Отправка данных, группа', EXP.data.group);
 
   fetch('https://api.web3forms.com/submit', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({
-      access_key: 'ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ_WEB3FORMS',
-      subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
-      from_name: 'Эксперимент «Сосуды»',
-      group: EXP.data.group,
-      demographics: JSON.stringify(EXP.data.demographics, null, 2),
-      trials: JSON.stringify(EXP.data.trials, null, 2),
-      danek: JSON.stringify(EXP.data.danek, null, 2),
-      critical_solved: String(EXP.data.critical_solved),
-      full_data: JSON.stringify(EXP.data, null, 2)
-    })
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
   })
   .then(function(r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
+    return r.json().then(function(data) {
+      return { ok: r.ok, status: r.status, data: data };
+    }).catch(function() {
+      return { ok: r.ok, status: r.status, data: null };
+    });
   })
-  .then(function(data) {
-    console.log('Web3Forms OK:', data);
-    if (!data.success) {
-      console.warn('Web3Forms: ошибка отправки.', data.message);
+  .then(function(res) {
+    if (!res.ok) {
+      console.error('[Web3Forms] HTTP ' + res.status, res.data);
+      setSendStatus('Не удалось отправить данные (HTTP ' + res.status + '). Данные сохранены локально.', 'error');
+      return;
     }
+    if (!res.data || res.data.success !== true) {
+      console.warn('[Web3Forms] success=false', res.data);
+      setSendStatus('Сервер не подтвердил отправку. Данные сохранены локально.', 'warn');
+      return;
+    }
+    console.log('[Web3Forms] OK', res.data);
   })
   .catch(function(err) {
-    console.error('Web3Forms error:', err);
+    console.error('[Web3Forms] Ошибка сети', err);
+    setSendStatus('Не удалось связаться с сервером. Данные сохранены локально.', 'error');
   });
 }
 
