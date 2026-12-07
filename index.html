@@ -974,46 +974,45 @@ function renderDebriefing() {
   EXP.finished = true;
   save();
 
+  // Экран показываем СРАЗУ — чтобы участник не ждал отправки
   show(el('div', { class: 'card center', style: 'margin:20px auto;' },
     el('h2', { style: 'font-size:1.5em;' }, 'Спасибо за участие!'),
     el('p', null, 'Исследование завершено. Ваши ответы записаны и отправлены экспериментатору.'),
     el('p', { style: 'color:#868e96; font-size:0.9em;' }, 'Если у вас есть вопросы — свяжитесь с экспериментатором.'),
     el('button', { class: 'btn btn-green', style: 'margin-top:16px;', onclick: downloadData }, 'Скачать копию данных (JSON)')));
 
-  var payload = {
-    _subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
-    _captcha: 'false',
-    _url: 'https://evgen7e.github.io/water-pouring/',
-    group: EXP.data.group,
-    demographics: JSON.stringify(EXP.data.demographics, null, 2),
-    trials: JSON.stringify(EXP.data.trials, null, 2),
-    danek: JSON.stringify(EXP.data.danek, null, 2),
-    critical_solved: String(EXP.data.critical_solved),
-    full_data: JSON.stringify(EXP.data, null, 2)
-  };
-
-  var formData = new FormData();
-  for (var key in payload) {
-    formData.append(key, payload[key]);
-  }
-
-  fetch('https://formsubmit.co/ajax/', {
+  // ===== ОТПРАВКА ЧЕРЕЗ WEB3FORMS =====
+  fetch('https://api.web3forms.com/submit', {
     method: 'POST',
-    body: formData,
-    referrerPolicy: 'origin'
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      access_key: '49911395-fb45-4c8e-90c5-8909c35bd2a1', // ← замените на ключ с web3forms.com
+      subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
+      from_name: 'Эксперимент «Сосуды»',
+      group: EXP.data.group,
+      demographics: JSON.stringify(EXP.data.demographics, null, 2),
+      trials: JSON.stringify(EXP.data.trials, null, 2),
+      danek: JSON.stringify(EXP.data.danek, null, 2),
+      critical_solved: String(EXP.data.critical_solved),
+      full_data: JSON.stringify(EXP.data, null, 2)
+    })
   })
   .then(function(r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   })
   .then(function(data) {
-    console.log('FormSubmit OK:', data);
-    if (String(data.success) === 'false') {
-      console.warn('FormSubmit: форма не активирована. Проверьте почту для подтверждения.');
+    console.log('Web3Forms OK:', data);
+    if (!data.success) {
+      console.warn('Web3Forms: ошибка отправки.', data.message);
     }
   })
   .catch(function(err) {
-    console.error('FormSubmit error:', err);
+    console.error('Web3Forms error:', err);
+    // Данные не ушли — но у участника есть кнопка «Скачать копию»
   });
 }
 
