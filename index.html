@@ -27,8 +27,16 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background: #f8f9fa; border-radius: 8px; padding: 10px 14px;
   border: 1px solid #e9ecef;
 }
-.rule-icon { flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
-.rule-icon svg { width: 100%; height: 100%; }
+.rule-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #339af0;
+}
+.rule-icon svg { width: 100%; height: 100%; display: block; }
 .rule-text { font-size: 0.9em; }
 .rule-text strong { color: #212529; }
 
@@ -38,12 +46,10 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   gap: 40px; margin: 10px 0 0 0; padding-bottom: 5px;
   width: 100%;
 }
-
 .jar-wrapper {
   display: flex; flex-direction: column; align-items: center;
   width: 130px;
 }
-
 .jar-tap {
   background: none;
   border: none;
@@ -80,7 +86,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .jar-glass.can-drag { cursor: grab; }
 .jar-glass.can-drag:active { cursor: grabbing; }
 .jar-glass.dragging { opacity: 0.35; }
-
 .jar-glass.drop-target {
   box-shadow: 0 0 0 3px #74c0fc, 0 8px 16px -3px rgba(51,154,240,0.4);
   animation: pulse-target 1.4s ease-in-out infinite;
@@ -99,14 +104,12 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.03); }
 }
-
 .water-fill {
   position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
   background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%);
   transition: height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow: inset 0 5px 10px rgba(255,255,255,0.3);
 }
-
 .jar-label {
   position: absolute; bottom: 3px; left: 0; right: 0;
   text-align: center; font-weight: 700; font-size: 0.78em;
@@ -114,7 +117,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   text-shadow: 0 0 4px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95);
   z-index: 2; pointer-events: none;
 }
-
 .jar-caption {
   margin-top: 6px; font-weight: 700; font-size: 0.95em;
   color: #495057; text-align: center;
@@ -292,8 +294,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 /* ==================================================================
    КОНФИГУРАЦИЯ
    ================================================================== */
-// ↓ ВСТАВЬТЕ СЮДА ВАШ ACCESS KEY С web3forms.com (UUID-формат)
-var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
+//var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
+var WEB3FORMS_ACCESS_KEY = null;  
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -346,7 +348,6 @@ var DANEK_SCALES = [
   { id: 'q7', text: 'Я с нетерпением жду следующего задания<br><span style="font-weight:normal; font-size:0.85em;">(1 — не согласен, 10 — согласен)</span>', min: 1, max: 10 }
 ];
 
-// Текст про инсайт — используется и на странице определения, и в модалке
 var INSIGHT_TEXT_HTML = '<strong>Инсайт</strong> — это чувство, которое вы можете испытывать, когда ответ внезапно приходит вам в голову, как будто из ниоткуда, и кажется очевидным. Самым ярким примером инсайта, описанным в литературе, является случай Архимеда, который внезапно понял, как решить задачу, и выскочил из ванны с криком «Эврика!». Мы не ожидаем, что в этом исследовании вы испытаете такие же сильные чувства. Однако, если при решении задачи вы испытали нечто похожее на внезапное озарение, отметьте это при ответе на вопросы ниже.';
 
 var EXP = {
@@ -398,18 +399,91 @@ function show(node) {
   app.appendChild(screen);
 }
 
-var ICONS = {
-  tap: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h12v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3z"/><path d="M16 14V8a2 2 0 0 0-2-2h-2"/><path d="M10 6h2v2h-2z"/><path d="M10 20v2"/></svg>',
-  pour: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5v10H3z"/><path d="M9 12h6"/><path d="M13 9l3 3-3 3"/><path d="M16 7h5v10h-5z"/></svg>',
-  empty: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(30 12 12)"><path d="M7 5h10v10l-5 5-5-5V5z"/></g><path d="M18 18l2 2"/></svg>',
-  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="#e03131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-};
+/* ==================================================================
+   ГЛОБАЛЬНЫЕ SVG-ИКОНКИ
+   ================================================================== */
 
+/* Красивый кран с градиентами. Функция — чтобы у каждого экземпляра
+   был уникальный id градиента (иначе при нескольких копиях браузер
+   возьмёт первый попавшийся) */
+function makeTapSVG(idSuffix) {
+  var p = idSuffix || 'default';
+  return '<svg viewBox="0 0 52 72" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' +
+    '<defs>' +
+      '<linearGradient id="tap-metal-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#adb5bd"/>' +
+        '<stop offset="50%" stop-color="#868e96"/>' +
+        '<stop offset="100%" stop-color="#495057"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="tap-metal-h-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#ced4da"/>' +
+        '<stop offset="50%" stop-color="#868e96"/>' +
+        '<stop offset="100%" stop-color="#495057"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="tap-drop-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#a5d8ff"/>' +
+        '<stop offset="100%" stop-color="#1c7ed6"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    /* Настенная пластина */
+    '<rect x="0" y="20" width="8" height="24" rx="2" fill="#343a40"/>' +
+    /* Горизонтальная труба */
+    '<rect x="7" y="22" width="31" height="16" rx="4" fill="url(#tap-metal-h-' + p + ')"/>' +
+    /* Блик на трубе */
+    '<rect x="11" y="25" width="23" height="2.5" rx="1.25" fill="#fff" opacity="0.4"/>' +
+    /* Корпус вентиля */
+    '<rect x="18" y="12" width="10" height="12" rx="2" fill="url(#tap-metal-' + p + ')"/>' +
+    /* Шток */
+    '<rect x="21" y="6" width="4" height="8" fill="#343a40"/>' +
+    /* Ручка вентиля */
+    '<rect x="13" y="2" width="20" height="5" rx="2.5" fill="#212529"/>' +
+    /* Центральный круг ручки */
+    '<circle cx="23" cy="4.5" r="2.5" fill="#868e96"/>' +
+    /* Вертикальный излив */
+    '<rect x="30" y="35" width="11" height="22" rx="2" fill="url(#tap-metal-' + p + ')"/>' +
+    /* Блик на изливе */
+    '<rect x="32" y="38" width="3" height="16" rx="1.5" fill="#fff" opacity="0.35"/>' +
+    /* Наконечник */
+    '<rect x="28" y="55" width="15" height="5" rx="2.5" fill="#212529"/>' +
+    /* Капля */
+    '<ellipse cx="35.5" cy="66" rx="3" ry="4.5" fill="url(#tap-drop-' + p + ')"/>' +
+    /* Блик на капле */
+    '<ellipse cx="34.5" cy="65" rx="0.8" ry="1.3" fill="#e7f5ff" opacity="0.85"/>' +
+  '</svg>';
+}
+
+/* Слив — воронка с каплей вниз */
+var DRAIN_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 3 v10 M8 9 l4 4 l4 -4"/>' +
+    '<ellipse cx="12" cy="19" rx="8" ry="2.5"/>' +
+  '</svg>';
+
+/* Сброс — круглая стрелка */
+var RESET_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
+    '<path d="M3 5 V12 H10"/>' +
+  '</svg>';
+
+/* Инфо — круглая «i» */
 var INFO_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="12" cy="12" r="10"/>' +
     '<line x1="12" y1="16" x2="12" y2="12"/>' +
     '<line x1="12" y1="8" x2="12.01" y2="8"/>' +
+  '</svg>';
+
+/* Перелив — два сосуда со стрелкой */
+var POUR_SVG =
+  '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' +
+    /* Левый сосуд (с водой) */
+    '<path d="M 4 10 L 4 32 Q 4 36 8 36 L 14 36 Q 18 36 18 32 L 18 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M 5.5 22 L 5.5 31 Q 5.5 34.5 8 34.5 L 14 34.5 Q 16.5 34.5 16.5 31 L 16.5 22 Z" fill="#74c0fc" opacity="0.7"/>' +
+    /* Правый сосуд (пустой) */
+    '<path d="M 26 10 L 26 32 Q 26 36 30 36 L 36 36 Q 40 36 40 32 L 40 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/>' +
+    /* Стрелка между ними */
+    '<path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</svg>';
 
 /* ==================================================================
@@ -599,26 +673,27 @@ function renderInstruction() {
     el('p', { html: 'Перед вами будут <strong>три пустых сосуда</strong> разной вместимости <span style="white-space:nowrap;">(A, B и C)</span>. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
     el('div', { class: 'rules-grid' },
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.tap }),
+        el('div', { class: 'rule-icon', html: makeTapSVG('instr') }),
         el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })
       ),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.pour }),
+        el('div', { class: 'rule-icon', html: POUR_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })
       ),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.empty }),
+        el('div', { class: 'rule-icon', html: DRAIN_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — перетащите сосуд на «Слив».' })
       ),
-      el('div', { class: 'rule-item', style: 'background:#fff3bf; border-color:#ffe8cc;' },
-        el('div', { class: 'rule-icon', html: ICONS.warning }),
-        el('div', { class: 'rule-text', html: 'Каждое действие — только с одним сосудом.' })
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: RESET_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' })
       )
     ),
     el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin:16px 0 12px 0; font-size:0.95em; border-radius:0 8px 8px 0;' },
       el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Дополнительно:'),
       el('ul', { style: 'margin:0; padding-left:16px;' },
         el('li', null, 'Запас воды не ограничен.'),
+        el('li', null, 'Каждое действие — только с одним сосудом.'),
         el('li', null, 'Если запутались — нажмите ↺ в шапке задачи.'))),
     el('div', { class: 'center', style: 'margin-top:16px;' },
       el('button', { class: 'btn', onclick: function() { renderTrial('practice', 0); } }, 'Перейти к тренировке')));
@@ -639,22 +714,23 @@ function showInstructionsModal() {
     el('p', { html: 'Перед вами <strong>три пустых сосуда</strong> разной вместимости. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
     el('div', { class: 'rules-grid', style: 'margin-top:10px;' },
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.tap }),
+        el('div', { class: 'rule-icon', html: makeTapSVG('modal') }),
         el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.pour }),
+        el('div', { class: 'rule-icon', html: POUR_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.empty }),
+        el('div', { class: 'rule-icon', html: DRAIN_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — перетащите сосуд на «Слив».' })),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: ICONS.warning }),
+        el('div', { class: 'rule-icon', html: RESET_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
     ),
     el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin-top:16px; font-size:0.92em; border-radius:0 8px 8px 0;' },
       el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Важно:'),
       el('ul', { style: 'margin:0; padding-left:16px;' },
         el('li', null, 'Запас воды не ограничен.'),
+        el('li', null, 'Каждое действие — только с одним сосудом.'),
         el('li', null, 'Цель достигнута, когда в любом сосуде ровно нужный объём.'),
         el('li', null, 'Кнопка «Готово» активируется только после этого.')))
   );
@@ -718,31 +794,7 @@ function renderTrial(phase, index) {
   var maxPx = 130;
   var dragging = null;
 
-  // Без счётчика прогресса
   var titleText = isPractice ? 'Тренировка' : 'Задача';
-
-  var TAP_SVG =
-    '<svg viewBox="0 0 52 72" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="2" y="16" width="8" height="22" rx="1.5" fill="#495057"/>' +
-      '<rect x="10" y="18" width="26" height="16" rx="3" fill="#868e96"/>' +
-      '<rect x="22" y="8" width="6" height="12" fill="#495057"/>' +
-      '<rect x="14" y="2" width="22" height="6" rx="3" fill="#495057"/>' +
-      '<rect x="30" y="34" width="12" height="22" fill="#868e96"/>' +
-      '<rect x="28" y="52" width="16" height="5" rx="2" fill="#495057"/>' +
-      '<ellipse cx="36" cy="64" rx="3" ry="4.5" fill="#74c0fc"/>' +
-    '</svg>';
-
-  var DRAIN_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M12 3 v10 M8 9 l4 4 l4 -4"/>' +
-      '<ellipse cx="12" cy="19" rx="8" ry="2.5"/>' +
-    '</svg>';
-
-  var RESET_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
-      '<path d="M3 5 V12 H10"/>' +
-    '</svg>';
 
   var resetBtn = el('button', { class: 'btn-icon', title: 'Сбросить все сосуды', html: RESET_SVG, onclick: reset });
   var infoBtn = el('button', { class: 'btn-icon', title: 'Инструкция', html: INFO_SVG, onclick: showInstructionsModal });
@@ -763,7 +815,7 @@ function renderTrial(phase, index) {
 
   ['a', 'b', 'c'].forEach(function(jar) {
     var h = Math.max(45, Math.round((cap[jar] / maxCap) * maxPx));
-    var tapBtn = el('button', { class: 'jar-tap', title: 'Наполнить сосуд до краёв', html: TAP_SVG });
+    var tapBtn = el('button', { class: 'jar-tap', title: 'Наполнить сосуд до краёв', html: makeTapSVG('jar-' + jar) });
     var waterFill = el('div', { class: 'water-fill' });
     var labelEl = el('div', { class: 'jar-label' });
     var glass = el('div', { class: 'jar-glass', style: 'height:' + h + 'px;' }, waterFill, labelEl);
@@ -1185,8 +1237,6 @@ function renderDebriefing() {
   show(el('div', { class: 'card center', style: 'margin:20px auto;' },
     el('h2', { style: 'font-size:1.5em;' }, 'Спасибо за участие!'),
     el('p', null, 'Исследование завершено. Ваши ответы записаны и отправлены экспериментатору.'),
-    el('p', { style: 'color:#868e96; font-size:0.9em;' }, 'Если у вас есть вопросы — свяжитесь с экспериментатором.'),
-    el('button', { class: 'btn btn-green', style: 'margin-top:16px;', onclick: downloadData }, 'Скачать копию данных (JSON)'),
     statusEl));
 
   function setSendStatus(msg, type) {
@@ -1195,7 +1245,6 @@ function renderDebriefing() {
     statusEl.style.display = 'block';
   }
 
-  // Проверка ключа
   var keyOk = WEB3FORMS_ACCESS_KEY
     && WEB3FORMS_ACCESS_KEY.indexOf('ВСТАВЬТЕ') !== 0
     && /^[0-9a-f-]{30,}$/i.test(WEB3FORMS_ACCESS_KEY);
@@ -1250,18 +1299,6 @@ function renderDebriefing() {
     console.error('[Web3Forms] Ошибка сети', err);
     setSendStatus('Не удалось связаться с сервером. Данные сохранены локально.', 'error');
   });
-}
-
-function downloadData() {
-  var blob = new Blob([JSON.stringify(EXP.data, null, 2)], { type: 'application/json' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'data_g' + EXP.data.group + '_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
 window.addEventListener('beforeunload', function(e) {
