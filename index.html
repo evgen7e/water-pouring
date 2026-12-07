@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Эксперимент «Сосуды»</title>
+<style>
+/* ==================================================================
+   БЛОК 1: БАЗОВЫЕ СТИЛИ
+   ================================================================== */
+* { box-sizing: border-box; }
+body, input, button, select, textarea {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-size: 15px; }
+.screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 10px; }
+.card {
+  background: #fff; border-radius: 10px; padding: 20px 24px;
+  border: 1px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  width: 100%; max-width: 750px; margin: 0 auto; position: relative;
+}
+.center { text-align: center; }
+h2, h3, .scale-text, .balance-text { text-wrap: balance; }
+h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
+
+/* --- Сетка правил с иконками --- */
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.rule-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #f8f9fa; border-radius: 8px; padding: 10px 14px;
+  border: 1px solid #e9ecef;
+}
+.rule-icon { flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.rule-icon svg { width: 100%; height: 100%; }
+.rule-text { font-size: 0.9em; }
+.rule-text strong { color: #212529; }
+
+/* --- Общая компоновка задачи --- */
+.task-layout { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+.jars-stage {
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 40px; margin: 10px 0 0 0; padding-bottom: 5px;
+  width: 100%;
+}
+
+/* --- Сосуд --- */
+.jar-wrapper {
+  display: flex; flex-direction: column; align-items: center;
+  width: 130px;
+}
+
+/* === КРАН (новый, высокий) === */
+.jar-tap {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 52px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: transform 0.15s, background 0.15s;
+  margin-bottom: 2px;
+}
+.jar-tap:hover:not(:disabled) { background: rgba(51,154,240,0.10); transform: scale(1.06); }
+.jar-tap:active:not(:disabled) { transform: scale(0.94); }
+.jar-tap:disabled { opacity: 0.3; cursor: not-allowed; }
+.jar-tap svg { width: 100%; height: 100%; display: block; }
+
+.jar-glass {
+  width: 85px;
+  border: 3px solid #adb5bd;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(233,236,239,0.4));
+  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
+  overflow: hidden;
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+  transition: box-shadow 0.2s, opacity 0.2s;
+}
+.jar-glass.can-drag { cursor: grab; }
+.jar-glass.can-drag:active { cursor: grabbing; }
+.jar-glass.dragging { opacity: 0.35; }
+
+.jar-glass.drop-target {
+  box-shadow: 0 0 0 3px #74c0fc, 0 8px 16px -3px rgba(51,154,240,0.4);
+  animation: pulse-target 1.4s ease-in-out infinite;
+}
+.jar-glass.drop-hover {
+  box-shadow: 0 0 0 4px #1c7ed6, 0 10px 22px -3px rgba(28,126,214,0.55);
+  transform: translateY(-3px);
+}
+.jar-glass.target-hit {
+  box-shadow: 0 0 0 3px #40c057, 0 0 22px rgba(64,192,87,0.45);
+}
+.jar-glass.target-hit .water-fill {
+  background: linear-gradient(180deg, rgba(105,219,124,0.9) 0%, rgba(55,178,77,0.95) 100%);
+}
+@keyframes pulse-target {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.water-fill {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+  background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%);
+  transition: height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: inset 0 5px 10px rgba(255,255,255,0.3);
+}
+
+.jar-label {
+  position: absolute; bottom: 3px; left: 0; right: 0;
+  text-align: center; font-weight: 700; font-size: 0.78em;
+  color: #1864ab;
+  text-shadow: 0 0 4px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95);
+  z-index: 2; pointer-events: none;
+}
+
+.jar-caption {
+  margin-top: 6px; font-weight: 700; font-size: 0.95em;
+  color: #495057; text-align: center;
+}
+
+/* --- Зона слива --- */
+.drain-zone {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px 20px; margin-top: 18px;
+  border: 2px dashed #ced4da; border-radius: 10px;
+  color: #868e96; font-size: 0.88em;
+  transition: all 0.2s ease;
+  user-select: none; width: 100%;
+}
+.drain-zone .drain-icon { display: inline-flex; width: 22px; height: 22px; flex-shrink: 0; }
+.drain-zone .drain-icon svg { width: 100%; height: 100%; }
+.drain-zone.active { border-color: #74c0fc; background: #f0f8ff; color: #1971c2; }
+.drain-zone.drop-hover {
+  border-color: #1c7ed6; background: #e7f5ff; color: #1864ab;
+  transform: scale(1.02); box-shadow: 0 4px 14px rgba(28,126,214,0.18);
+}
+
+/* --- Призрак при перетаскивании --- */
+.drag-ghost {
+  position: fixed; pointer-events: none; z-index: 9999;
+  border: 3px solid #1c7ed6; border-radius: 0 0 12px 12px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+}
+
+/* --- Кнопки --- */
+.btn {
+  background: #339af0; color: #fff; border: none; padding: 10px 24px;
+  font-size: 1em; font-weight: bold; border-radius: 6px; cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.btn:hover:not(:disabled) { background: #1c7ed6; }
+.btn-green { background: #40c057; }
+.btn-green:hover:not(:disabled) { background: #37b24d; }
+.btn-gray { background: #868e96; }
+.btn-gray:hover:not(:disabled) { background: #495057; }
+.btn-red { background: #e03131; }
+.btn-red:hover:not(:disabled) { background: #c92a2a; }
+.btn:disabled { cursor: not-allowed; opacity: 0.4; }
+
+.btn-icon {
+  background: #fff; border: 1px solid #ced4da; border-radius: 6px;
+  width: 34px; height: 34px; padding: 6px; cursor: pointer;
+  color: #495057; display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.btn-icon:hover:not(:disabled) { background: #f1f3f5; border-color: #868e96; color: #212529; }
+.btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-icon svg { width: 100%; height: 100%; }
+
+/* --- Формы --- */
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9em; }
+.form-control { width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.95em; }
+.req { color: #e03131; }
+.gender-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.gender-row label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
+
+/* --- Шапка задачи и статус --- */
+.header-info {
+  background: #f8f9fa; padding: 10px 15px; border-radius: 8px;
+  margin-bottom: 10px; border: 1px solid #dee2e6; text-align: center; width: 100%;
+}
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+.header-top h3 { margin: 0; font-size: 1.05em; text-align: left; }
+.target-badge {
+  display: inline-block; font-size: 1em;
+  background: #fff0f0; padding: 6px 16px; border-radius: 6px;
+  border: 1px solid #ffc9c9;
+}
+.status-banner {
+  min-height: 20px; margin-bottom: 8px; font-weight: 600;
+  font-size: 0.9em; text-align: center;
+}
+
+/* --- Опросник --- */
+.scale-card {
+  background: #f8f9fa; border-left: 4px solid #339af0;
+  padding: 12px 16px; border-radius: 0 8px 8px 0;
+  margin-bottom: 12px; text-align: left;
+}
+.scale-card.unanswered { border-left-color: #fa5252; background: #fff5f5; }
+.scale-text { font-weight: 500; margin-bottom: 8px; font-size: 0.95em; color: #212529; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.radio-option { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.radio-option input { width: 16px; height: 16px; margin-bottom: 2px; accent-color: #1c7ed6; cursor: pointer; }
+.radio-option span { font-size: 0.85em; font-weight: 600; color: #495057; }
+
+/* --- Футер задачи --- */
+.footer-controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; margin-top: 14px; }
+
+/* --- Toast --- */
+.toast-alert {
+  position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
+  background: #868e96; color: white; padding: 12px 24px;
+  border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  font-weight: bold; font-size: 1em; z-index: 10000;
+  animation: slideDown 0.3s ease-out forwards; text-align: center;
+}
+@keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 15px; opacity: 1; } }
+
+@media (max-width: 700px) {
+  .jars-stage { gap: 12px; }
+  .jar-wrapper { width: 100px; }
+  .jar-tap { width: 42px; height: 58px; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .card { padding: 15px; }
+  .drain-zone { font-size: 0.8em; padding: 10px 12px; }
+}
+
+/* --- Отладка --- */
+#debug-next-btn {
+  position: fixed; bottom: 10px; right: 10px; z-index: 9999;
+  background: #f59f00; color: white; border: none; padding: 8px 16px;
+  border-radius: 15px; font-weight: bold; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+#debug-next-btn:hover { background: #e67700; }
+#debug-prev-btn {
+  position: fixed; bottom: 10px; left: 10px; z-index: 9999;
+  background: #868e96; color: white; border: none; padding: 8px 16px;
+  border-radius: 15px; font-weight: bold; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+#debug-prev-btn:hover { background: #495057; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ==================================================================
+   БЛОК 2: КОНФИГУРАЦИЯ
+   ================================================================== */
+var DEBUG = new URLSearchParams(location.search).has('debug');
+
+var PRACTICE_TASKS = [
+  { original_id: 1, a: 3, b: 20, c: 10, target: 7, type: 'practice_1step' },
+  { original_id: 2, a: 4, b: 25, c: 9, target: 12, type: 'practice_2step' },
+  { original_id: 3, a: 4, b: 30, c: 11, target: 11, type: 'practice_3step' }
+];
+
+var TASK_POOLS = {
+  1: {
+    training: [
+      { original_id: 1, a: 8, b: 42, c: 23, target: 35, type: 'train_3step' },
+      { original_id: 2, a: 9, b: 52, c: 24, target: 46, type: 'train_3step' },
+      { original_id: 3, a: 7, b: 55, c: 36, target: 33, type: 'train_3step' },
+      { original_id: 4, a: 6, b: 61, c: 32, target: 41, type: 'train_3step' },
+      { original_id: 5, a: 8, b: 65, c: 39, target: 42, type: 'train_3step' }
+    ],
+    critical: { original_id: 6, a: 7, b: 43, c: 26, target: 19, type: 'critical_1step' }
+  },
+  2: {
+    training: [
+      { original_id: 1, a: 7, b: 45, c: 18, target: 16, type: 'train_3step_alt' },
+      { original_id: 2, a: 9, b: 51, c: 16, target: 28, type: 'train_3step_alt' },
+      { original_id: 3, a: 6, b: 55, c: 19, target: 23, type: 'train_3step_alt' },
+      { original_id: 4, a: 8, b: 63, c: 17, target: 37, type: 'train_3step_alt' },
+      { original_id: 5, a: 6, b: 67, c: 29, target: 15, type: 'train_3step_alt' }
+    ],
+    critical: { original_id: 6, a: 6, b: 61, c: 32, target: 41, type: 'critical_3step' }
+  },
+  3: {
+    training: [
+      { original_id: 1, a: 5, b: 41, c: 34, target: 29, type: 'train_1step' },
+      { original_id: 2, a: 6, b: 45, c: 21, target: 15, type: 'train_1step' },
+      { original_id: 3, a: 8, b: 54, c: 35, target: 27, type: 'train_1step' },
+      { original_id: 4, a: 7, b: 61, c: 36, target: 29, type: 'train_1step' },
+      { original_id: 5, a: 9, b: 68, c: 45, target: 36, type: 'train_1step' }
+    ],
+    critical: { original_id: 6, a: 6, b: 61, c: 32, target: 41, type: 'critical_3step' }
+  }
+};
+
+var DANEK_SCALES = [
+  { id: 'q1', fixed: true, text: 'Насколько решение было инсайтным?<br><span style="font-weight:normal; font-size:0.85em;">(1 — совсем не инсайтно, 7 — совершенно инсайтно)</span>', min: 1, max: 7 },
+  { id: 'q2', text: 'В момент, когда я нашел решение, я испытал...<br><span style="font-weight:normal; font-size:0.85em;">(1 — неприятные чувства, 10 — приятные чувства)</span>', min: 1, max: 10 },
+  { id: 'q3', text: 'Момент, когда я нашел решение, был для меня...<br><span style="font-weight:normal; font-size:0.85em;">(1 — ожидаемым, 10 — удивительным)</span>', min: 1, max: 10 },
+  { id: 'q4', text: 'Это решение пришло ко мне...<br><span style="font-weight:normal; font-size:0.85em;">(1 — шаг за шагом, 10 — целиком)</span>', min: 1, max: 10 },
+  { id: 'q5', text: 'В момент нахождения решения я...<br><span style="font-weight:normal; font-size:0.85em;">(1 — сомневался в правильности, 10 — не сомневался в правильности)</span>', min: 1, max: 10 },
+  { id: 'q6', text: 'Когда я решил задачу, то почувствовал...<br><span style="font-weight:normal; font-size:0.85em;">(1 — напряжение, 10 — облегчение)</span>', min: 1, max: 10 },
+  { id: 'q7', text: 'Я с нетерпением жду следующего задания<br><span style="font-weight:normal; font-size:0.85em;">(1 — не согласен, 10 — согласен)</span>', min: 1, max: 10 }
+];
+
+var EXP = {
+  group: null,
+  practiceTasks: [],
+  mainTasks: [],
+  data: { group: null, demographics: {}, trials: [], danek: {}, critical_solved: null },
+  debugState: { type: 'init' },
+  finished: false,
+  scaleOrder: null
+};
+
+/* ==================================================================
+   БЛОК 3: УТИЛИТЫ
+   ================================================================== */
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function save() {
+  try { localStorage.setItem('luchins_data', JSON.stringify(EXP.data)); } catch(e) {}
+}
+function el(tag, attrs) {
+  var node = document.createElement(tag);
+  if (attrs) for (var k in attrs) {
+    if (k === 'class') node.className = attrs[k];
+    else if (k === 'style') node.style.cssText = attrs[k];
+    else if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'html') node.innerHTML = attrs[k];
+    else node.setAttribute(k, attrs[k]);
+  }
+  for (var i = 2; i < arguments.length; i++) {
+    var c = arguments[i];
+    if (c == null) continue;
+    if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+    else node.appendChild(c);
+  }
+  return node;
+}
+function show(node) {
+  var app = document.getElementById('app');
+  app.innerHTML = '';
+  var screen = el('div', { class: 'screen' });
+  if (node) screen.appendChild(node);
+  app.appendChild(screen);
+}
+
+var ICONS = {
+  tap: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h12v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3z"/><path d="M16 14V8a2 2 0 0 0-2-2h-2"/><path d="M10 6h2v2h-2z"/><path d="M10 20v2"/></svg>',
+  pour: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5v10H3z"/><path d="M9 12h6"/><path d="M13 9l3 3-3 3"/><path d="M16 7h5v10h-5z"/></svg>',
+  empty: '<svg viewBox="0 0 24 24" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(30 12 12)"><path d="M7 5h10v10l-5 5-5-5V5z"/></g><path d="M18 18l2 2"/></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="#e03131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+};
+
+/* ==================================================================
+   БЛОК 4: ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
+   ================================================================== */
+function init() {
+  var params = new URLSearchParams(location.search);
+  var forced = parseInt(params.get('g'), 10);
+  var groups = [1, 2, 3];
+  EXP.group = groups.indexOf(forced) >= 0 ? forced : groups[Math.floor(Math.random() * groups.length)];
+  EXP.data.group = EXP.group;
+  EXP.practiceTasks = PRACTICE_TASKS.slice();
+  var pool = TASK_POOLS[EXP.group];
+  EXP.mainTasks = shuffle(pool.training).concat([pool.critical]);
+  save();
+  renderWelcome();
+
+  if (DEBUG) {
+    document.body.appendChild(el('button', { id: 'debug-prev-btn', onclick: debugPrev }, '⏮ Назад (тест)'));
+    document.body.appendChild(el('button', { id: 'debug-next-btn', onclick: debugNext }, 'Дальше (тест) ⏭'));
+  }
+}
+
+function debugPrev() {
+  var s = EXP.debugState;
+  if (s.type === 'welcome') alert('Это самое начало эксперимента!');
+  else if (s.type === 'demographics') renderWelcome();
+  else if (s.type === 'instruction') renderDemographics();
+  else if (s.type === 'practice') {
+    if (s.index === 0) renderInstruction();
+    else renderTrial('practice', s.index - 1);
+  } else if (s.type === 'mainStart') renderTrial('practice', EXP.practiceTasks.length - 1);
+  else if (s.type === 'main') {
+    if (s.index === 0) renderMainStart();
+    else renderTrial('main', s.index - 1);
+  } else if (s.type === 'insight') renderTrial('main', EXP.mainTasks.length - 1);
+  else if (s.type === 'danek') {
+    if (s.page === 2) renderDanekScales(1);
+    else renderInsightDef();
+  }
+  else if (s.type === 'debriefing') renderDanekScales(2);
+}
+
+function debugNext() {
+  var s = EXP.debugState;
+  if (s.type === 'welcome') renderDemographics();
+  else if (s.type === 'demographics') renderInstruction();
+  else if (s.type === 'instruction') renderTrial('practice', 0);
+  else if (s.type === 'practice') {
+    if (s.index < EXP.practiceTasks.length - 1) renderTrial('practice', s.index + 1);
+    else renderMainStart();
+  }
+  else if (s.type === 'mainStart') renderTrial('main', 0);
+  else if (s.type === 'main') {
+    if (s.index < EXP.mainTasks.length - 1) renderTrial('main', s.index + 1);
+    else renderInsightDef();
+  }
+  else if (s.type === 'insight') renderDanekScales(1);
+  else if (s.type === 'danek') {
+    if (s.page === 1) renderDanekScales(2);
+    else renderDebriefing();
+  }
+  else if (s.type === 'debriefing') alert('Это конец эксперимента!');
+}
+
+/* ==================================================================
+   БЛОК 5: ЭКРАНЫ ПРИВЕТСТВИЯ, АНКЕТА, ИНСТРУКЦИЯ
+   ================================================================== */
+function renderWelcome() {
+  EXP.debugState = { type: 'welcome' };
+  var card = el('div', { class: 'card center', style: 'margin:20px auto;' },
+    el('h2', { style: 'font-size:1.6em;' }, 'Здравствуйте!'),
+    el('p', { class: 'balance-text', style: 'font-size:1.05em; line-height:1.5; margin-bottom:24px;' },
+      'Вы участвуете в исследовании, посвященном решению задач.', el('br'),
+      'В ходе эксперимента вам предстоит выполнить несколько заданий, требующих несложных вычислений.'),
+    el('button', { class: 'btn', onclick: go, style: 'min-width:180px;' }, 'Начать'),
+    el('div', { class: 'balance-text', style: 'font-style:italic; font-size:0.9em; color:#868e96; margin-top:12px;' }, 'или нажмите Пробел'));
+  show(card);
+
+  function go() {
+    document.removeEventListener('keydown', onKey);
+    renderDemographics();
+  }
+  function onKey(e) {
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); go(); }
+  }
+  document.addEventListener('keydown', onKey);
+}
+
+function renderDemographics() {
+  EXP.debugState = { type: 'demographics' };
+  var nameInput = el('input', { type: 'text', class: 'form-control', placeholder: 'Иванов Иван' });
+  var ageInput = el('input', { type: 'number', class: 'form-control', min: '14', max: '99' });
+  var card = el('div', { class: 'card', style: 'max-width:500px; margin:20px auto;' },
+    el('h2', null, 'Анкета участника'),
+    el('p', { style: 'color:#6c757d; border-bottom:2px solid #e9ecef; padding-bottom:8px; font-size:0.9em; margin-bottom:12px;' }, 'Пожалуйста, заполните краткую информацию.'),
+    el('div', { class: 'form-group' }, el('label', null, 'Фамилия и Имя ', el('span', { class: 'req' }, '*')), nameInput),
+    el('div', { class: 'form-group' }, el('label', null, 'Пол ', el('span', { class: 'req' }, '*')),
+      el('div', { class: 'gender-row' },
+        el('label', null, el('input', { type: 'radio', name: 'gender', value: 'M' }), ' Мужской'),
+        el('label', null, el('input', { type: 'radio', name: 'gender', value: 'F' }), ' Женский'),
+        el('label', null, el('input', { type: 'radio', name: 'gender', value: 'X' }), ' Предпочитаю не указывать'))),
+    el('div', { class: 'form-group' }, el('label', null, 'Возраст (полных лет) ', el('span', { class: 'req' }, '*')), ageInput),
+    el('button', { class: 'btn', style: 'width:100%;', onclick: submit }, 'Продолжить'));
+  show(card);
+
+  function submit() {
+    var name = nameInput.value.trim();
+    var words = name.split(/\s+/);
+    var genderEl = document.querySelector('input[name="gender"]:checked');
+    var age = parseInt(ageInput.value, 10);
+    if (!/^[А-Яа-яЁё\s-]+$/.test(name) || words.length !== 2) {
+      alert('Пожалуйста, введите имя и фамилию (ровно два слова) русскими буквами.');
+      return;
+    }
+    if (!genderEl) { alert('Пожалуйста, выберите пол.'); return; }
+    if (!age || age < 14 || age > 99) { alert('Возраст должен быть от 14 до 99 лет.'); return; }
+    EXP.data.demographics = { full_name: name, gender: genderEl.value, age: age };
+    save();
+    renderInstruction();
+  }
+}
+
+function renderInstruction() {
+  EXP.debugState = { type: 'instruction' };
+  var card = el('div', { class: 'card', style: 'margin:20px auto;' },
+    el('h2', null, 'Как решать задачи'),
+    el('p', { html: 'Перед вами будут <strong>три пустых сосуда</strong> разной вместимости <span style="white-space:nowrap;">(A, B и C)</span>. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
+    el('div', { class: 'rules-grid' },
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: ICONS.tap }),
+        el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })
+      ),
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: ICONS.pour }),
+        el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })
+      ),
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: ICONS.empty }),
+        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — перетащите сосуд на «Слив».' })
+      ),
+      el('div', { class: 'rule-item', style: 'background:#fff3bf; border-color:#ffe8cc;' },
+        el('div', { class: 'rule-icon', html: ICONS.warning }),
+        el('div', { class: 'rule-text', html: 'Каждое действие — только с одним сосудом.' })
+      )
+    ),
+    el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin:16px 0 12px 0; font-size:0.95em; border-radius:0 8px 8px 0;' },
+      el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Дополнительно:'),
+      el('ul', { style: 'margin:0; padding-left:16px;' },
+        el('li', null, 'Запас воды не ограничен.'),
+        el('li', null, 'Если запутались — нажмите ↺ в шапке задачи.'))),
+    el('div', { class: 'center', style: 'margin-top:16px;' },
+      el('button', { class: 'btn', onclick: function() { renderTrial('practice', 0); } }, 'Перейти к тренировке')));
+  show(card);
+}
+
+/* ==================================================================
+   БЛОК 6: ЯДРО ЭКСПЕРИМЕНТА
+   ================================================================== */
+function renderTrial(phase, index) {
+  EXP.debugState = { type: phase === 'practice' ? 'practice' : 'main', index: index };
+  var isPractice = phase === 'practice';
+  var pool = isPractice ? EXP.practiceTasks : EXP.mainTasks;
+  var task = pool[index];
+  if (!task) { if (phase === 'main') renderInsightDef(); return; }
+
+  var cap = { a: task.a, b: task.b, c: task.c };
+  var cur = { a: 0, b: 0, c: 0 };
+  var st = {
+    steps: 0, total: 0, resets: 0, log: [],
+    submitting: false, animating: false, timeout: false, skipArmed: false,
+    firstSolveTime: null
+  };
+  var startTime = performance.now();
+  var maxCap = Math.max(cap.a, cap.b, cap.c);
+  var maxPx = 130;
+  var dragging = null;
+
+  var titleText = isPractice
+    ? 'Тренировка · Задача ' + (index + 1) + ' из ' + EXP.practiceTasks.length
+    : 'Задача ' + (index + 1) + ' из ' + EXP.mainTasks.length;
+
+  var TAP_SVG =
+    '<svg viewBox="0 0 52 72" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="2" y="16" width="8" height="22" rx="1.5" fill="#495057"/>' +
+      '<rect x="10" y="18" width="26" height="16" rx="3" fill="#868e96"/>' +
+      '<rect x="22" y="8" width="6" height="12" fill="#495057"/>' +
+      '<rect x="14" y="2" width="22" height="6" rx="3" fill="#495057"/>' +
+      '<rect x="30" y="34" width="12" height="22" fill="#868e96"/>' +
+      '<rect x="28" y="52" width="16" height="5" rx="2" fill="#495057"/>' +
+      '<ellipse cx="36" cy="64" rx="3" ry="4.5" fill="#74c0fc"/>' +
+    '</svg>';
+
+  var DRAIN_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3 v10 M8 9 l4 4 l4 -4"/>' +
+      '<ellipse cx="12" cy="19" rx="8" ry="2.5"/>' +
+    '</svg>';
+
+  var RESET_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
+      '<path d="M3 5 V12 H10"/>' +
+    '</svg>';
+
+  var resetBtn = el('button', { class: 'btn-icon', title: 'Сбросить все сосуды', html: RESET_SVG, onclick: reset });
+  var headerInfo = el('div', { class: 'header-info' },
+    el('div', { class: 'header-top' }, el('h3', null, titleText), resetBtn),
+    el('div', { class: 'target-badge' },
+      el('strong', null, 'Цель:'), ' отмерьте ровно ',
+      el('strong', { style: 'color:#e03131;' }, String(task.target)),
+      ' л в любом сосуде'));
+
+  var statusBanner = el('div', { class: 'status-banner' });
+
+  var taskLayout = el('div', { class: 'task-layout' });
+  var jarsStage = el('div', { class: 'jars-stage' });
+  var jarRefs = {};
+
+  ['a', 'b', 'c'].forEach(function(jar) {
+    var h = Math.max(45, Math.round((cap[jar] / maxCap) * maxPx));
+    var tapBtn = el('button', { class: 'jar-tap', title: 'Наполнить сосуд до краёв', html: TAP_SVG });
+    var waterFill = el('div', { class: 'water-fill' });
+    var labelEl = el('div', { class: 'jar-label' });
+    var glass = el('div', { class: 'jar-glass', style: 'height:' + h + 'px;' }, waterFill, labelEl);
+    var wrapper = el('div', { class: 'jar-wrapper' },
+      tapBtn, glass,
+      el('div', { class: 'jar-caption' }, 'Сосуд ' + jar.toUpperCase()));
+    jarsStage.appendChild(wrapper);
+    jarRefs[jar] = { water: waterFill, label: labelEl, glass: glass, tap: tapBtn };
+    tapBtn.addEventListener('click', function() { fill(jar); });
+    attachDrag(glass, jar);
+  });
+
+  taskLayout.appendChild(jarsStage);
+
+  var drainZone = el('div', { class: 'drain-zone' },
+    el('span', { class: 'drain-icon', html: DRAIN_SVG }),
+    el('span', null, 'Слив · перетащите сосуд сюда, чтобы вылить'));
+  taskLayout.appendChild(drainZone);
+
+  var skipBtn = el('button', { class: 'btn btn-gray', style: 'display:none;', onclick: onSkip }, 'Пропустить задачу');
+  var doneBtn = el('button', { class: 'btn btn-green', disabled: 'disabled', onclick: checkDone }, 'Готово');
+  taskLayout.appendChild(el('div', { class: 'footer-controls' }, skipBtn, doneBtn));
+
+  var container = el('div', null, headerInfo, statusBanner, taskLayout);
+  show(container);
+  updateUI();
+
+  var skipTimer = setTimeout(function() {
+    if (st.submitting) return;
+    st.timeout = true;
+    skipBtn.style.display = 'inline-block';
+    showStatus('Вы можете пропустить задачу (см. кнопку внизу).', '#868e96');
+  }, 600000);
+
+  function attachDrag(glass, jar) {
+    glass.addEventListener('pointerdown', function(e) {
+      if (st.submitting || st.animating || cur[jar] === 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var rect = glass.getBoundingClientRect();
+      dragging = {
+        jar: jar, startX: e.clientX, startY: e.clientY,
+        offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top,
+        w: rect.width, h: rect.height,
+        started: false, ghost: null, pointerId: e.pointerId
+      };
+      try { glass.setPointerCapture(e.pointerId); } catch(err) {}
+    });
+
+    glass.addEventListener('pointermove', function(e) {
+      if (!dragging || dragging.jar !== jar) return;
+      var dx = e.clientX - dragging.startX, dy = e.clientY - dragging.startY;
+      if (!dragging.started && Math.sqrt(dx * dx + dy * dy) > 5) startDragVisual();
+      if (dragging.started) {
+        moveGhost(e.clientX, e.clientY);
+        updateDropTargets(e.clientX, e.clientY);
+      }
+    });
+
+    glass.addEventListener('pointerup', function(e) {
+      if (!dragging || dragging.jar !== jar) return;
+      try { glass.releasePointerCapture(e.pointerId); } catch(err) {}
+      if (dragging.started) {
+        var fromJar = dragging.jar, x = e.clientX, y = e.clientY;
+        endDragVisual();
+        dragging = null;
+        performDrop(fromJar, x, y);
+      } else {
+        dragging = null;
+      }
+    });
+
+    glass.addEventListener('pointercancel', function() {
+      if (dragging && dragging.jar === jar) {
+        try { glass.releasePointerCapture(dragging.pointerId); } catch(err) {}
+        endDragVisual();
+        dragging = null;
+      }
+    });
+  }
+
+  function startDragVisual() {
+    dragging.started = true;
+    var fillRatio = cur[dragging.jar] / cap[dragging.jar];
+    var g = el('div', {
+      class: 'drag-ghost',
+      style: 'width:' + dragging.w + 'px; height:' + dragging.h + 'px; ' +
+        'left:' + (dragging.startX - dragging.offsetX) + 'px; ' +
+        'top:' + (dragging.startY - dragging.offsetY) + 'px; ' +
+        'background:rgba(116,192,252,' + (0.4 + fillRatio * 0.4) + ');'
+    });
+    document.body.appendChild(g);
+    dragging.ghost = g;
+    jarRefs[dragging.jar].glass.classList.add('dragging');
+    ['a', 'b', 'c'].forEach(function(j) {
+      if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target');
+    });
+    drainZone.classList.add('active');
+    document.body.style.cursor = 'grabbing';
+  }
+
+  function moveGhost(x, y) {
+    if (!dragging || !dragging.ghost) return;
+    dragging.ghost.style.left = (x - dragging.offsetX) + 'px';
+    dragging.ghost.style.top = (y - dragging.offsetY) + 'px';
+  }
+
+  function updateDropTargets(x, y) {
+    ['a', 'b', 'c'].forEach(function(j) {
+      if (j === dragging.jar) return;
+      var r = jarRefs[j].glass.getBoundingClientRect();
+      var over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      jarRefs[j].glass.classList.toggle('drop-hover', over && cur[j] < cap[j]);
+    });
+    var dr = drainZone.getBoundingClientRect();
+    var overDrain = x >= dr.left && x <= dr.right && y >= dr.top && y <= dr.bottom;
+    drainZone.classList.toggle('drop-hover', overDrain);
+  }
+
+  function endDragVisual() {
+    if (dragging && dragging.ghost && dragging.ghost.parentNode) {
+      dragging.ghost.parentNode.removeChild(dragging.ghost);
+      dragging.ghost = null;
+    }
+    ['a', 'b', 'c'].forEach(function(j) {
+      jarRefs[j].glass.classList.remove('dragging', 'drop-target', 'drop-hover');
+    });
+    drainZone.classList.remove('active', 'drop-hover');
+    document.body.style.cursor = '';
+  }
+
+  function performDrop(fromJar, x, y) {
+    var targetJar = null;
+    ['a', 'b', 'c'].forEach(function(j) {
+      var r = jarRefs[j].glass.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && j !== fromJar) targetJar = j;
+    });
+    if (targetJar && cur[targetJar] < cap[targetJar]) { pour(fromJar, targetJar); return; }
+    var dr = drainZone.getBoundingClientRect();
+    if (x >= dr.left && x <= dr.right && y >= dr.top && y <= dr.bottom) empty(fromJar);
+  }
+
+  function showStatus(text, color) {
+    statusBanner.style.color = color || '#868e96';
+    statusBanner.textContent = text;
+  }
+
+  function updateUI() {
+    var hasTarget = false;
+    ['a', 'b', 'c'].forEach(function(jar) {
+      var ref = jarRefs[jar];
+      ref.label.textContent = cur[jar] + ' / ' + cap[jar];
+      ref.water.style.height = ((cur[jar] / cap[jar]) * 100) + '%';
+      ref.tap.disabled = (cur[jar] === cap[jar]);
+      ref.glass.classList.toggle('can-drag', cur[jar] > 0);
+      var isTarget = (cur[jar] === task.target);
+      ref.glass.classList.toggle('target-hit', isTarget);
+      if (isTarget) hasTarget = true;
+    });
+    resetBtn.disabled = (cur.a === 0 && cur.b === 0 && cur.c === 0);
+    doneBtn.disabled = !hasTarget;
+
+    if (hasTarget) {
+      showStatus('Цель достигнута! Можно нажимать «Готово».', '#2b8a3e');
+    } else if (statusBanner.textContent.indexOf('Цель достигнута') === 0) {
+      showStatus('');
+    }
+  }
+
+  function checkSolved() {
+    if (st.firstSolveTime === null && (cur.a === task.target || cur.b === task.target || cur.c === task.target)) {
+      st.firstSolveTime = Math.round(performance.now() - startTime);
+    }
+  }
+
+  function fill(jar) {
+    if (cur[jar] === cap[jar] || st.submitting || st.animating) return;
+    cur[jar] = cap[jar];
+    st.steps++; st.total++; st.log.push('fill_' + jar);
+    updateUI(); checkSolved();
+  }
+  function empty(jar) {
+    if (cur[jar] === 0 || st.submitting || st.animating) return;
+    cur[jar] = 0;
+    st.steps++; st.total++; st.log.push('empty_' + jar);
+    updateUI(); checkSolved();
+  }
+
+  function pour(from, to) {
+    if (cur[from] === 0 || cur[to] === cap[to] || st.submitting || st.animating) return;
+    var amt = Math.min(cur[from], cap[to] - cur[to]);
+    st.animating = true;
+
+    var fromGlass = jarRefs[from].glass;
+    var toGlass = jarRefs[to].glass;
+    var fromRect = fromGlass.getBoundingClientRect();
+    var toRect = toGlass.getBoundingClientRect();
+    var pourRight = toRect.left > fromRect.left;
+
+    fromGlass.style.transition = 'transform 0.15s ease-out';
+    fromGlass.style.transformOrigin = pourRight ? 'bottom right' : 'bottom left';
+    fromGlass.style.transform = pourRight
+      ? 'rotate(32deg) translateY(-6px)'
+      : 'rotate(-32deg) translateY(-6px)';
+    fromGlass.style.zIndex = '5';
+
+    setTimeout(function() {
+      var fromEndPct = ((cur[from] - amt) / cap[from]) * 100;
+      var toEndPct = ((cur[to] + amt) / cap[to]) * 100;
+      jarRefs[from].water.style.height = fromEndPct + '%';
+      jarRefs[to].water.style.height = toEndPct + '%';
+    }, 100);
+
+    setTimeout(function() {
+      fromGlass.style.transform = '';
+    }, 350);
+
+    setTimeout(function() {
+      fromGlass.style.transition = '';
+      fromGlass.style.transformOrigin = '';
+      fromGlass.style.zIndex = '';
+      cur[from] -= amt;
+      cur[to] += amt;
+      st.steps++; st.total++; st.log.push('pour_' + from + '_' + to);
+      st.animating = false;
+      updateUI();
+      checkSolved();
+    }, 500);
+  }
+
+  function reset() {
+    if (st.submitting || st.animating) return;
+    cur = { a: 0, b: 0, c: 0 };
+    st.steps = 0; st.resets++; st.log.push('RESET');
+    updateUI(); checkSolved();
+  }
+
+  function onSkip() {
+    if (!st.skipArmed) {
+      st.skipArmed = true;
+      skipBtn.textContent = 'Точно пропустить? Нажмите ещё раз';
+      skipBtn.className = 'btn btn-red';
+      setTimeout(function() {
+        st.skipArmed = false;
+        if (!st.submitting) {
+          skipBtn.textContent = 'Пропустить задачу';
+          skipBtn.className = 'btn btn-gray';
+        }
+      }, 4000);
+    } else finish(false);
+  }
+
+  function checkDone() {
+    if (st.submitting || st.animating) return;
+    var ok = cur.a === task.target || cur.b === task.target || cur.c === task.target;
+    if (!ok) return;
+    finish(true);
+  }
+
+  function finish(solved) {
+    if (st.submitting || st.animating) return;
+    st.submitting = true;
+    clearTimeout(skipTimer);
+    var rec = {
+      phase: phase, assigned_group: EXP.group, presentation_order: index + 1,
+      original_task_id: task.original_id, task_type: task.type,
+      capacities: cap.a + '-' + cap.b + '-' + cap.c, target: task.target,
+      solved: solved, timeout_reached: st.timeout,
+      steps_final_attempt: st.steps, total_clicks: st.total, reset_count: st.resets,
+      action_sequence: st.log.join(' -> '),
+      time_to_solve_ms: st.firstSolveTime,
+      total_time_ms: Math.round(performance.now() - startTime)
+    };
+    EXP.data.trials.push(rec);
+    if (task.type.indexOf('critical') === 0) EXP.data.critical_solved = solved;
+    save();
+
+    if (isPractice) {
+      if (index + 1 < EXP.practiceTasks.length) renderTrial('practice', index + 1);
+      else renderMainStart();
+    } else {
+      if (index + 1 < EXP.mainTasks.length) renderTrial('main', index + 1);
+      else renderInsightDef();
+    }
+  }
+}
+
+/* ==================================================================
+   БЛОК 7: ФИНАЛЬНЫЕ ЭКРАНЫ
+   ================================================================== */
+function renderMainStart() {
+  EXP.debugState = { type: 'mainStart' };
+  show(el('div', { class: 'card center', style: 'margin:20px auto;' },
+    el('h2', { style: 'color:#2b8a3e;' }, 'Тренировка завершена!'),
+    el('p', null, 'Теперь переходим к основной серии задач.'),
+    el('button', { class: 'btn btn-green', onclick: function() { renderTrial('main', 0); } }, 'Начать основную серию')));
+}
+
+function renderInsightDef() {
+  EXP.debugState = { type: 'insight' };
+  if (EXP.data.critical_solved === false) { renderDebriefing(); return; }
+  EXP.scaleOrder = null;
+  EXP.data.danek = { responses: {}, rt_start: performance.now() };
+
+  show(el('div', { class: 'card', style: 'margin:20px auto;' },
+    el('h2', { style: 'font-size:1.4em; margin-bottom:16px;' },
+      'Специфика решения ',
+      el('span', { style: 'background:#fff0f0; color:#e03131; padding:2px 8px; border-radius:6px; border:1px solid #ffc9c9; font-weight:800;' }, 'последней'),
+      ' задачи'),
+    el('p', { style: 'font-size:1.05em; line-height:1.55;' },
+      'Сейчас вам предстоит оценить, насколько инсайтным было решение ',
+      el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
+      ' задачи. Сначала прочитайте короткое пояснение.'),
+    el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin:16px 0; line-height:1.5; font-size:0.95em;' },
+      el('p', { style: 'margin:0; text-align:justify;' },
+        el('strong', null, 'Инсайт'), ' — это чувство, которое вы можете испытывать, когда ответ внезапно приходит вам в голову, как будто из ниоткуда, и кажется очевидным. Самым ярким примером инсайта, описанным в литературе, является случай Архимеда, который внезапно понял, как решить задачу, и выскочил из ванны с криком «Эврика!». Мы не ожидаем, что в этом исследовании вы испытаете такие же сильные чувства. Однако, если при решении задачи вы испытали нечто похожее на внезапное озарение, отметьте это при ответе на вопросы ниже.')),
+    el('div', { class: 'center', style: 'margin-top:16px;' },
+      el('button', { class: 'btn', onclick: function() { renderDanekScales(1); } }, 'Перейти к оценке'))));
+}
+
+function renderDanekScales(pageIndex) {
+  if (!pageIndex) pageIndex = 1;
+  EXP.debugState = { type: 'danek', page: pageIndex };
+  if (EXP.data.critical_solved === false) { renderDebriefing(); return; }
+
+  if (!EXP.scaleOrder) {
+    var fixedScale = DANEK_SCALES.find(function(s) { return s.fixed; });
+    var otherScales = DANEK_SCALES.filter(function(s) { return !s.fixed; });
+    EXP.scaleOrder = [fixedScale].concat(shuffle(otherScales));
+  }
+  if (!EXP.data.danek.responses) EXP.data.danek.responses = {};
+  if (!EXP.data.danek.rt_start) EXP.data.danek.rt_start = performance.now();
+
+  var startIndex = (pageIndex - 1) * 4;
+  var endIndex = pageIndex === 1 ? 4 : EXP.scaleOrder.length;
+  var currentScales = EXP.scaleOrder.slice(startIndex, endIndex);
+
+  var cards = [];
+  var container = el('div', null);
+
+  currentScales.forEach(function(scale) {
+    var card = el('div', { class: 'scale-card' });
+    card.appendChild(el('div', { class: 'scale-text', html: scale.text }));
+    var radioGroup = el('div', { class: 'radio-group' });
+    for (var v = scale.min; v <= scale.max; v++) {
+      var radio = el('input', { type: 'radio', name: scale.id, value: String(v) });
+      if (EXP.data.danek.responses[scale.id] === v) radio.checked = true;
+      radioGroup.appendChild(el('label', { class: 'radio-option' }, radio, el('span', null, String(v))));
+    }
+    card.appendChild(radioGroup);
+    card.addEventListener('change', function() { card.classList.remove('unanswered'); });
+    container.appendChild(card);
+    cards.push({ scale: scale, card: card });
+  });
+
+  var submit = function() {
+    var allOk = true;
+    cards.forEach(function(item) {
+      var sel = document.querySelector('input[name="' + item.scale.id + '"]:checked');
+      if (!sel) { allOk = false; item.card.classList.add('unanswered'); }
+      else EXP.data.danek.responses[item.scale.id] = parseInt(sel.value, 10);
+    });
+    if (!allOk) { alert('Пожалуйста, оцените все высказывания на этой странице.'); return; }
+    if (pageIndex === 1) renderDanekScales(2);
+    else {
+      EXP.data.danek.presentation_order = EXP.scaleOrder.map(function(s) { return s.id; }).join(' -> ');
+      EXP.data.danek.rt = Math.round(performance.now() - EXP.data.danek.rt_start);
+      save();
+      renderDebriefing();
+    }
+  };
+
+  var btnText = pageIndex === 1 ? 'Далее (осталось 3 вопроса)' : 'Завершить';
+
+  show(el('div', { class: 'card' },
+    el('p', { style: 'font-size:0.95em; margin-bottom:16px;' },
+      'Вспомните, какие чувства вы испытывали при решении ',
+      el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
+      ' задачи, и оцените приведенные ниже утверждения.'),
+    container,
+    el('div', { class: 'center', style: 'margin-top:16px;' },
+      el('button', { class: 'btn', onclick: submit }, btnText))));
+}
+
+function renderDebriefing() {
+  EXP.debugState = { type: 'debriefing' };
+  EXP.finished = true;
+  save();
+
+  show(el('div', { class: 'card center', style: 'margin:20px auto;' },
+    el('h2', { style: 'font-size:1.5em;' }, 'Спасибо за участие!'),
+    el('p', null, 'Исследование завершено. Ваши ответы записаны и отправлены экспериментатору.'),
+    el('p', { style: 'color:#868e96; font-size:0.9em;' }, 'Если у вас есть вопросы — свяжитесь с экспериментатором.'),
+    el('button', { class: 'btn btn-green', style: 'margin-top:16px;', onclick: downloadData }, 'Скачать копию данных (JSON)')));
+
+  var payload = {
+    _subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
+    _captcha: 'false',
+    _url: 'https://evgen7e.github.io/water-pouring/',
+    group: EXP.data.group,
+    demographics: JSON.stringify(EXP.data.demographics, null, 2),
+    trials: JSON.stringify(EXP.data.trials, null, 2),
+    danek: JSON.stringify(EXP.data.danek, null, 2),
+    critical_solved: String(EXP.data.critical_solved),
+    full_data: JSON.stringify(EXP.data, null, 2)
+  };
+
+  var formData = new FormData();
+  for (var key in payload) {
+    formData.append(key, payload[key]);
+  }
+
+  fetch('https://formsubmit.co/ajax/', {
+    method: 'POST',
+    body: formData,
+    referrerPolicy: 'origin'
+  })
+  .then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function(data) {
+    console.log('FormSubmit OK:', data);
+    if (String(data.success) === 'false') {
+      console.warn('FormSubmit: форма не активирована. Проверьте почту для подтверждения.');
+    }
+  })
+  .catch(function(err) {
+    console.error('FormSubmit error:', err);
+  });
+}
+
+function downloadData() {
+  var blob = new Blob([JSON.stringify(EXP.data, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'data_g' + EXP.data.group + '_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+window.addEventListener('beforeunload', function(e) {
+  if (!EXP.finished) { e.preventDefault(); e.returnValue = ''; }
+});
+
+init();
+</script>
+</body>
+</html>
