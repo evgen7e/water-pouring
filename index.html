@@ -11,6 +11,7 @@ body, input, button, select, textarea {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-size: 15px; }
+body.dragging-active { overflow: hidden; touch-action: none; }
 .screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 10px; }
 .card {
   background: #fff; border-radius: 10px; padding: 20px 24px;
@@ -49,6 +50,10 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .jar-wrapper {
   display: flex; flex-direction: column; align-items: center;
   width: 130px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .jar-tap {
   background: none;
@@ -63,6 +68,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   border-radius: 8px;
   transition: transform 0.15s, background 0.15s;
   margin-bottom: 2px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .jar-tap:hover:not(:disabled) { background: rgba(51,154,240,0.10); transform: scale(1.06); }
 .jar-tap:active:not(:disabled) { transform: scale(0.94); }
@@ -81,6 +88,9 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   z-index: 1;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
   transition: box-shadow 0.2s, opacity 0.2s;
 }
 .jar-glass.can-drag { cursor: grab; }
@@ -109,6 +119,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%);
   transition: height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow: inset 0 5px 10px rgba(255,255,255,0.3);
+  pointer-events: none;
 }
 .jar-label {
   position: absolute; bottom: 3px; left: 0; right: 0;
@@ -120,23 +131,53 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .jar-caption {
   margin-top: 6px; font-weight: 700; font-size: 0.95em;
   color: #495057; text-align: center;
+  pointer-events: none;
 }
 
-.drain-zone {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 12px 20px; margin-top: 18px;
-  border: 2px dashed #ced4da; border-radius: 10px;
-  color: #868e96; font-size: 0.88em;
-  transition: all 0.2s ease;
-  user-select: none; width: 100%;
+/* Кнопка слива — как на панели стиральной машины */
+.jar-drain {
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 60%, #dee2e6 100%);
+  border: 1px solid #adb5bd;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #495057;
+  margin-top: 8px;
+  padding: 11px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 2px 0 #adb5bd,
+    0 3px 6px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  transition: all 0.1s ease-out;
 }
-.drain-zone .drain-icon { display: inline-flex; width: 22px; height: 22px; flex-shrink: 0; }
-.drain-zone .drain-icon svg { width: 100%; height: 100%; }
-.drain-zone.active { border-color: #74c0fc; background: #f0f8ff; color: #1971c2; }
-.drain-zone.drop-hover {
-  border-color: #1c7ed6; background: #e7f5ff; color: #1864ab;
-  transform: scale(1.02); box-shadow: 0 4px 14px rgba(28,126,214,0.18);
+.jar-drain:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff5f5 0%, #ffe3e3 60%, #ffc9c9 100%);
+  border-color: #fa5252;
+  color: #c92a2a;
+  box-shadow:
+    0 2px 0 #e03131,
+    0 4px 10px rgba(224,49,49,0.25),
+    inset 0 1px 0 rgba(255,255,255,0.8);
 }
+.jar-drain:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 #adb5bd,
+    0 1px 2px rgba(0,0,0,0.1),
+    inset 0 2px 4px rgba(0,0,0,0.15);
+}
+.jar-drain:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: linear-gradient(180deg, #f1f3f5 0%, #e9ecef 100%);
+}
+.jar-drain svg { width: 100%; height: 100%; display: block; }
 
 .drag-ghost {
   position: fixed; pointer-events: none; z-index: 9999;
@@ -189,6 +230,44 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background: #fff5f5;
 }
 
+.consent-group {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.consent-group.input-error {
+  background: #fff5f5;
+  border-color: #ffa8a8;
+}
+.consent-label {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400 !important;
+  font-size: 0.9em !important;
+  cursor: pointer;
+  line-height: 1.45;
+  margin: 0;
+}
+.consent-label input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #1c7ed6;
+  cursor: pointer;
+}
+.consent-link {
+  color: #1c7ed6;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 500;
+}
+.consent-link:hover { color: #1864ab; }
+
 .header-info {
   background: #f8f9fa; padding: 10px 15px; border-radius: 8px;
   margin-bottom: 10px; border: 1px solid #dee2e6; text-align: center; width: 100%;
@@ -220,15 +299,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 
 .footer-controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; margin-top: 14px; }
 
-.toast-alert {
-  position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
-  background: #868e96; color: white; padding: 12px 24px;
-  border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-  font-weight: bold; font-size: 1em; z-index: 10000;
-  animation: slideDown 0.3s ease-out forwards; text-align: center;
-}
-@keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 15px; opacity: 1; } }
-
 .modal-overlay {
   position: fixed; inset: 0;
   background: rgba(0,0,0,0.5);
@@ -237,6 +307,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   animation: fadeIn 0.15s ease-out;
 }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal-content {
   background: #fff; border-radius: 10px;
   padding: 20px 24px;
@@ -245,7 +316,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   position: relative;
   animation: slideUp 0.2s ease-out;
 }
-@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal-close {
   position: absolute; top: 8px; right: 12px;
   background: none; border: none;
@@ -261,9 +331,9 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   .jars-stage { gap: 12px; }
   .jar-wrapper { width: 100px; }
   .jar-tap { width: 42px; height: 58px; }
+  .jar-drain { width: 42px; height: 42px; padding: 9px; }
   .rules-grid { grid-template-columns: 1fr; }
   .card { padding: 15px; }
-  .drain-zone { font-size: 0.8em; padding: 10px 12px; }
 }
 
 #debug-next-btn {
@@ -288,12 +358,18 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 /* ==================================================================
    КОНФИГУРАЦИЯ
    ================================================================== */
-// ↓ ВСТАВЬТЕ ВАШ ACCESS KEY С web3forms.com.
-//   Пока тестируете — оставьте закомментированным:
+// Web3Forms — закомментировать на время тестов:
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
+// Реквизиты исследователя (для текста согласия на обработку ПД)
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
+
 var DEBUG = new URLSearchParams(location.search).has('debug');
+
+var STORAGE_KEY_STATE = 'luchins_state';
+var STORAGE_KEY_DATA = 'luchins_data';
 
 var PRACTICE_TASKS = [
   { original_id: 1, a: 3, b: 20, c: 10, target: 7, type: 'practice_1step' },
@@ -367,9 +443,44 @@ function shuffle(arr) {
   }
   return a;
 }
+
 function save() {
-  try { localStorage.setItem('luchins_data', JSON.stringify(EXP.data)); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(EXP.data)); } catch(e) {}
 }
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({
+      group: EXP.group,
+      debugState: EXP.debugState,
+      practiceTasks: EXP.practiceTasks,
+      mainTasks: EXP.mainTasks,
+      scaleOrder: EXP.scaleOrder
+    }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY_STATE);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY_DATA);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function clearAllStorage() {
+  try {
+    localStorage.removeItem(STORAGE_KEY_STATE);
+    localStorage.removeItem(STORAGE_KEY_DATA);
+  } catch(e) {}
+}
+
 function el(tag, attrs) {
   var node = document.createElement(tag);
   if (attrs) for (var k in attrs) {
@@ -387,16 +498,18 @@ function el(tag, attrs) {
   }
   return node;
 }
+
 function show(node) {
   var app = document.getElementById('app');
   app.innerHTML = '';
   var screen = el('div', { class: 'screen' });
   if (node) screen.appendChild(node);
   app.appendChild(screen);
+  saveState();
 }
 
 /* ==================================================================
-   ГЛОБАЛЬНЫЕ SVG-ИКОНКИ
+   SVG-ИКОНКИ
    ================================================================== */
 function makeTapSVG(idSuffix) {
   var p = idSuffix || 'default';
@@ -432,12 +545,6 @@ function makeTapSVG(idSuffix) {
   '</svg>';
 }
 
-var DRAIN_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M12 3 v10 M8 9 l4 4 l4 -4"/>' +
-    '<ellipse cx="12" cy="19" rx="8" ry="2.5"/>' +
-  '</svg>';
-
 var RESET_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
@@ -459,10 +566,28 @@ var POUR_SVG =
     '<path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</svg>';
 
+/* Кнопка слива — символ воронки, как на панели стиральной машины */
+var DRAIN_SYMBOL_SVG =
+  '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M 5 7 L 27 7 L 19 18 L 19 24 L 13 24 L 13 18 Z" ' +
+      'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<line x1="8" y1="28" x2="24" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+  '</svg>';
+
 /* ==================================================================
    ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
    ================================================================== */
 function init() {
+  var savedState = loadState();
+  var savedData = loadData();
+
+  // Если есть сохранённая сессия — предлагаем продолжить
+  if (savedState && savedData) {
+    renderResume(savedState, savedData);
+    return;
+  }
+
+  // Свежий старт
   var params = new URLSearchParams(location.search);
   var forced = parseInt(params.get('g'), 10);
   var groups = [1, 2, 3];
@@ -475,6 +600,72 @@ function init() {
   renderWelcome();
 
   if (DEBUG) {
+    document.body.appendChild(el('button', { id: 'debug-prev-btn', onclick: debugPrev }, '⏮ Назад (тест)'));
+    document.body.appendChild(el('button', { id: 'debug-next-btn', onclick: debugNext }, 'Дальше (тест) ⏭'));
+  }
+}
+
+function renderResume(savedState, savedData) {
+  EXP.debugState = savedState.debugState;
+  var card = el('div', { class: 'card center', style: 'margin:20px auto; max-width:500px;' });
+
+  if (savedState.debugState.type === 'debriefing') {
+    card.appendChild(el('h2', { style: 'font-size:1.4em;' }, 'Предыдущий эксперимент завершён'));
+    card.appendChild(el('p', { style: 'color:#495057; line-height:1.5; margin-bottom:20px;' },
+      'Если вы новый участник и хотите пройти эксперимент — нажмите кнопку ниже. Данные предыдущего участника уже сохранены и отправлены экспериментатору.'));
+    card.appendChild(el('button', {
+      class: 'btn',
+      style: 'min-width:220px;',
+      onclick: function() { clearAllStorage(); location.reload(); }
+    }, 'Начать новый эксперимент'));
+  } else {
+    card.appendChild(el('h2', { style: 'font-size:1.4em;' }, 'Эксперимент уже начат'));
+    card.appendChild(el('p', { style: 'color:#495057; line-height:1.5; margin-bottom:20px;' },
+      'Похоже, вы уже начали эксперимент ранее. Все ваши ответы сохранены — можно продолжить с того же места.'));
+    card.appendChild(el('button', {
+      class: 'btn btn-green',
+      style: 'min-width:220px;',
+      onclick: resumeFromState
+    }, 'Продолжить'));
+  }
+
+  show(card);
+}
+
+function resumeFromState() {
+  var savedState = loadState();
+  var savedData = loadData();
+  if (!savedState || !savedData) { clearAllStorage(); location.reload(); return; }
+
+  EXP.group = savedState.group;
+  EXP.practiceTasks = savedState.practiceTasks;
+  EXP.mainTasks = savedState.mainTasks;
+  EXP.scaleOrder = savedState.scaleOrder || null;
+  EXP.data = savedData;
+
+  var s = savedState.debugState;
+
+  // Если восстановились посреди задачи — удалим возможный дубликат записи
+  if (s.type === 'practice' || s.type === 'main') {
+    var phase = s.type;
+    var order = s.index + 1;
+    EXP.data.trials = EXP.data.trials.filter(function(t) {
+      return !(t.phase === phase && t.presentation_order === order);
+    });
+  }
+
+  if (s.type === 'welcome') renderWelcome();
+  else if (s.type === 'demographics') renderDemographics();
+  else if (s.type === 'instruction') renderInstruction();
+  else if (s.type === 'practice') renderTrial('practice', s.index);
+  else if (s.type === 'mainStart') renderMainStart();
+  else if (s.type === 'main') renderTrial('main', s.index);
+  else if (s.type === 'insight') renderInsightDef();
+  else if (s.type === 'danek') renderDanekScales(s.page);
+  else if (s.type === 'debriefing') renderDebriefing();
+  else { clearAllStorage(); location.reload(); }
+
+  if (DEBUG && !document.getElementById('debug-prev-btn')) {
     document.body.appendChild(el('button', { id: 'debug-prev-btn', onclick: debugPrev }, '⏮ Назад (тест)'));
     document.body.appendChild(el('button', { id: 'debug-next-btn', onclick: debugNext }, 'Дальше (тест) ⏭'));
   }
@@ -546,6 +737,42 @@ function renderWelcome() {
   document.addEventListener('keydown', onKey);
 }
 
+function getConsentTextHTML() {
+  return '<h3 style="margin: 0 0 16px 0; color: #1864ab; font-size: 1.05em; line-height: 1.4;">СОГЛАСИЕ НА УЧАСТИЕ В ИССЛЕДОВАНИИ И ОБРАБОТКУ ДАННЫХ</h3>' +
+    '<p style="margin-bottom: 14px; line-height: 1.55; text-align: justify;">Я добровольно соглашаюсь участвовать в научном исследовании и даю согласие организатору — <strong>' + RESEARCHER_NAME + '</strong> (далее — Оператор) на обработку моих персональных данных в соответствии со ст. 9 ФЗ № 152-ФЗ «О персональных данных».</p>' +
+    '<ul style="padding-left: 20px; margin-bottom: 0; line-height: 1.55;">' +
+      '<li style="margin-bottom: 10px;"><strong>Какие данные обрабатываются:</strong> фамилия и имя, пол, возраст, а также обезличенные данные о ходе выполнения заданий.</li>' +
+      '<li style="margin-bottom: 10px;"><strong>Цель и способы обработки:</strong> сбор, запись, хранение, обезличивание и статистический анализ данных в научных целях с использованием средств автоматизации.</li>' +
+      '<li style="margin-bottom: 10px;"><strong>Конфиденциальность:</strong> участие добровольное, его можно прервать в любой момент. Перед анализом фамилия и имя заменяются на случайный ID-код; результаты публикуются только в обобщенном и обезличенном виде без передачи третьим лицам.</li>' +
+      '<li style="margin-bottom: 0;"><strong>Срок и отзыв:</strong> согласие действует до достижения целей исследования и может быть отозвано в любой момент путем отправки письма в свободной форме на email Оператора: <strong>' + RESEARCHER_EMAIL + '</strong>.</li>' +
+    '</ul>';
+}
+
+function showConsentModal() {
+  if (document.querySelector('.modal-overlay')) return;
+
+  var overlay = el('div', { class: 'modal-overlay' });
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) close();
+  });
+
+  var modal = el('div', { class: 'modal-content' });
+  modal.innerHTML =
+    '<button class="modal-close" aria-label="Закрыть">×</button>' +
+    getConsentTextHTML();
+  modal.querySelector('.modal-close').addEventListener('click', close);
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+  function close() {
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    document.removeEventListener('keydown', onEsc);
+  }
+  function onEsc(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onEsc);
+}
+
 function renderDemographics() {
   EXP.debugState = { type: 'demographics' };
   var nameInput = el('input', { type: 'text', class: 'form-control', placeholder: 'Иванов Иван' });
@@ -553,10 +780,25 @@ function renderDemographics() {
   var nameErr = el('div', { class: 'field-error' });
   var genderErr = el('div', { class: 'field-error' });
   var ageErr = el('div', { class: 'field-error' });
+  var consentErr = el('div', { class: 'field-error' });
 
   var gM = el('input', { type: 'radio', name: 'gender', value: 'M' });
   var gF = el('input', { type: 'radio', name: 'gender', value: 'F' });
   var gX = el('input', { type: 'radio', name: 'gender', value: 'X' });
+
+  var consentCb = el('input', { type: 'checkbox' });
+  var consentLink = el('a', {
+    class: 'consent-link',
+    href: '#',
+    onclick: function(e) { e.preventDefault(); showConsentModal(); }
+  }, 'согласием на обработку персональных данных');
+
+  var consentLabel = el('label', { class: 'consent-label' },
+    consentCb,
+    el('span', null, 'Я ознакомлен(а) и согласен(на) с ', consentLink, ' ', el('span', { class: 'req' }, '*'))
+  );
+
+  var consentGroup = el('div', { class: 'consent-group' }, consentLabel, consentErr);
 
   nameInput.addEventListener('input', function() { clearErr(nameInput, nameErr); });
   ageInput.addEventListener('input', function() { clearErr(ageInput, ageErr); });
@@ -565,6 +807,13 @@ function renderDemographics() {
       genderErr.classList.remove('visible');
       genderErr.textContent = '';
     });
+  });
+  consentCb.addEventListener('change', function() {
+    if (consentCb.checked) {
+      consentGroup.classList.remove('input-error');
+      consentErr.classList.remove('visible');
+      consentErr.textContent = '';
+    }
   });
 
   var card = el('div', { class: 'card', style: 'max-width:500px; margin:20px auto;' },
@@ -583,7 +832,8 @@ function renderDemographics() {
     el('div', { class: 'form-group' },
       el('label', null, 'Возраст (полных лет) ', el('span', { class: 'req' }, '*')),
       ageInput, ageErr),
-    el('button', { class: 'btn', style: 'width:100%;', onclick: submit }, 'Продолжить'));
+    consentGroup,
+    el('button', { class: 'btn', style: 'width:100%; margin-top:16px;', onclick: submit }, 'Продолжить'));
   show(card);
 
   function clearErr(input, err) {
@@ -608,6 +858,9 @@ function renderDemographics() {
     clearErr(ageInput, ageErr);
     genderErr.classList.remove('visible');
     genderErr.textContent = '';
+    consentGroup.classList.remove('input-error');
+    consentErr.classList.remove('visible');
+    consentErr.textContent = '';
 
     if (!name) {
       setErr(nameInput, nameErr, 'Пожалуйста, укажите имя и фамилию');
@@ -631,9 +884,22 @@ function renderDemographics() {
       hasErrors = true;
     }
 
+    if (!consentCb.checked) {
+      consentGroup.classList.add('input-error');
+      consentErr.textContent = 'Необходимо согласие на обработку персональных данных';
+      consentErr.classList.add('visible');
+      hasErrors = true;
+    }
+
     if (hasErrors) return;
 
-    EXP.data.demographics = { full_name: name, gender: genderEl.value, age: age };
+    EXP.data.demographics = {
+      full_name: name,
+      gender: genderEl.value,
+      age: age,
+      consent_accepted: true,
+      consent_timestamp: new Date().toISOString()
+    };
     save();
     renderInstruction();
   }
@@ -654,8 +920,8 @@ function renderInstruction() {
         el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })
       ),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: DRAIN_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — перетащите сосуд на «Слив».' })
+        el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })
       ),
       el('div', { class: 'rule-item' },
         el('div', { class: 'rule-icon', html: RESET_SVG }),
@@ -693,8 +959,8 @@ function showInstructionsModal() {
         el('div', { class: 'rule-icon', html: POUR_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
       el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: DRAIN_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — перетащите сосуд на «Слив».' })),
+        el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
       el('div', { class: 'rule-item' },
         el('div', { class: 'rule-icon', html: RESET_SVG }),
         el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
@@ -767,6 +1033,10 @@ function renderTrial(phase, index) {
   var maxPx = 130;
   var dragging = null;
 
+  function isLocked() {
+    return cur.a === task.target || cur.b === task.target || cur.c === task.target;
+  }
+
   var titleText = isPractice ? 'Тренировка' : 'Задача';
 
   var resetBtn = el('button', { class: 'btn-icon', title: 'Сбросить все сосуды', html: RESET_SVG, onclick: reset });
@@ -791,22 +1061,20 @@ function renderTrial(phase, index) {
     var tapBtn = el('button', { class: 'jar-tap', title: 'Наполнить сосуд до краёв', html: makeTapSVG('jar-' + jar) });
     var waterFill = el('div', { class: 'water-fill' });
     var labelEl = el('div', { class: 'jar-label' });
-    var glass = el('div', { class: 'jar-glass', style: 'height:' + h + 'px;' }, waterFill, labelEl);
-    var wrapper = el('div', { class: 'jar-wrapper' },
-      tapBtn, glass,
-      el('div', { class: 'jar-caption' }, 'Сосуд ' + jar.toUpperCase()));
+    var glass = el('div', { class: 'jar-glass', style: 'height:' + h + 'px;', draggable: 'false' }, waterFill, labelEl);
+    var caption = el('div', { class: 'jar-caption' }, 'Сосуд ' + jar.toUpperCase());
+    var drainBtn = el('button', { class: 'jar-drain', title: 'Вылить сосуд ' + jar.toUpperCase(), html: DRAIN_SYMBOL_SVG });
+
+    var wrapper = el('div', { class: 'jar-wrapper' }, tapBtn, glass, caption, drainBtn);
     jarsStage.appendChild(wrapper);
-    jarRefs[jar] = { water: waterFill, label: labelEl, glass: glass, tap: tapBtn };
+    jarRefs[jar] = { water: waterFill, label: labelEl, glass: glass, tap: tapBtn, drain: drainBtn };
+
     tapBtn.addEventListener('click', function() { fill(jar); });
+    drainBtn.addEventListener('click', function() { empty(jar); });
     attachDrag(glass, jar);
   });
 
   taskLayout.appendChild(jarsStage);
-
-  var drainZone = el('div', { class: 'drain-zone' },
-    el('span', { class: 'drain-icon', html: DRAIN_SVG }),
-    el('span', null, 'Слив · перетащите сосуд сюда, чтобы вылить'));
-  taskLayout.appendChild(drainZone);
 
   var skipBtn = el('button', { class: 'btn btn-gray', style: 'display:none;', onclick: onSkip }, 'Пропустить задачу');
   var doneBtn = el('button', { class: 'btn btn-green', disabled: 'disabled', onclick: checkDone }, 'Готово');
@@ -825,8 +1093,9 @@ function renderTrial(phase, index) {
 
   function attachDrag(glass, jar) {
     glass.addEventListener('pointerdown', function(e) {
-      if (st.submitting || st.animating || cur[jar] === 0) return;
+      if (isLocked() || st.submitting || st.animating || cur[jar] === 0) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
       var rect = glass.getBoundingClientRect();
       dragging = {
         jar: jar, startX: e.clientX, startY: e.clientY,
@@ -839,6 +1108,7 @@ function renderTrial(phase, index) {
 
     glass.addEventListener('pointermove', function(e) {
       if (!dragging || dragging.jar !== jar) return;
+      e.preventDefault();
       var dx = e.clientX - dragging.startX, dy = e.clientY - dragging.startY;
       if (!dragging.started && Math.sqrt(dx * dx + dy * dy) > 5) startDragVisual();
       if (dragging.started) {
@@ -871,6 +1141,7 @@ function renderTrial(phase, index) {
 
   function startDragVisual() {
     dragging.started = true;
+    document.body.classList.add('dragging-active');
     var fillRatio = cur[dragging.jar] / cap[dragging.jar];
     var g = el('div', {
       class: 'drag-ghost',
@@ -885,7 +1156,6 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) {
       if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target');
     });
-    drainZone.classList.add('active');
     document.body.style.cursor = 'grabbing';
   }
 
@@ -902,12 +1172,10 @@ function renderTrial(phase, index) {
       var over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
       jarRefs[j].glass.classList.toggle('drop-hover', over && cur[j] < cap[j]);
     });
-    var dr = drainZone.getBoundingClientRect();
-    var overDrain = x >= dr.left && x <= dr.right && y >= dr.top && y <= dr.bottom;
-    drainZone.classList.toggle('drop-hover', overDrain);
   }
 
   function endDragVisual() {
+    document.body.classList.remove('dragging-active');
     if (dragging && dragging.ghost && dragging.ghost.parentNode) {
       dragging.ghost.parentNode.removeChild(dragging.ghost);
       dragging.ghost = null;
@@ -915,7 +1183,6 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) {
       jarRefs[j].glass.classList.remove('dragging', 'drop-target', 'drop-hover');
     });
-    drainZone.classList.remove('active', 'drop-hover');
     document.body.style.cursor = '';
   }
 
@@ -925,9 +1192,7 @@ function renderTrial(phase, index) {
       var r = jarRefs[j].glass.getBoundingClientRect();
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && j !== fromJar) targetJar = j;
     });
-    if (targetJar && cur[targetJar] < cap[targetJar]) { pour(fromJar, targetJar); return; }
-    var dr = drainZone.getBoundingClientRect();
-    if (x >= dr.left && x <= dr.right && y >= dr.top && y <= dr.bottom) empty(fromJar);
+    if (targetJar && cur[targetJar] < cap[targetJar]) pour(fromJar, targetJar);
   }
 
   function showStatus(text, color) {
@@ -941,17 +1206,25 @@ function renderTrial(phase, index) {
       var ref = jarRefs[jar];
       ref.label.textContent = cur[jar] + ' / ' + cap[jar];
       ref.water.style.height = ((cur[jar] / cap[jar]) * 100) + '%';
-      ref.tap.disabled = (cur[jar] === cap[jar]);
-      ref.glass.classList.toggle('can-drag', cur[jar] > 0);
       var isTarget = (cur[jar] === task.target);
       ref.glass.classList.toggle('target-hit', isTarget);
       if (isTarget) hasTarget = true;
     });
-    resetBtn.disabled = (cur.a === 0 && cur.b === 0 && cur.c === 0);
+
+    var locked = hasTarget;
+
+    ['a', 'b', 'c'].forEach(function(jar) {
+      var ref = jarRefs[jar];
+      ref.tap.disabled = locked || (cur[jar] === cap[jar]);
+      ref.drain.disabled = locked || (cur[jar] === 0);
+      ref.glass.classList.toggle('can-drag', cur[jar] > 0 && !locked);
+    });
+
+    resetBtn.disabled = locked || (cur.a === 0 && cur.b === 0 && cur.c === 0);
     doneBtn.disabled = !hasTarget;
 
     if (hasTarget) {
-      showStatus('Цель достигнута! Можно нажимать «Готово».', '#2b8a3e');
+      showStatus('Цель достигнута! Действия заблокированы. Нажмите «Готово».', '#2b8a3e');
     } else if (statusBanner.textContent.indexOf('Цель достигнута') === 0) {
       showStatus('');
     }
@@ -964,20 +1237,21 @@ function renderTrial(phase, index) {
   }
 
   function fill(jar) {
-    if (cur[jar] === cap[jar] || st.submitting || st.animating) return;
+    if (isLocked() || cur[jar] === cap[jar] || st.submitting || st.animating) return;
     cur[jar] = cap[jar];
     st.steps++; st.total++; st.log.push('fill_' + jar);
     updateUI(); checkSolved();
   }
+
   function empty(jar) {
-    if (cur[jar] === 0 || st.submitting || st.animating) return;
+    if (isLocked() || cur[jar] === 0 || st.submitting || st.animating) return;
     cur[jar] = 0;
     st.steps++; st.total++; st.log.push('empty_' + jar);
     updateUI(); checkSolved();
   }
 
   function pour(from, to) {
-    if (cur[from] === 0 || cur[to] === cap[to] || st.submitting || st.animating) return;
+    if (isLocked() || cur[from] === 0 || cur[to] === cap[to] || st.submitting || st.animating) return;
     var amt = Math.min(cur[from], cap[to] - cur[to]);
     st.animating = true;
 
@@ -1019,7 +1293,7 @@ function renderTrial(phase, index) {
   }
 
   function reset() {
-    if (st.submitting || st.animating) return;
+    if (isLocked() || st.submitting || st.animating) return;
     cur = { a: 0, b: 0, c: 0 };
     st.steps = 0; st.resets++; st.log.push('RESET');
     updateUI(); checkSolved();
@@ -1220,7 +1494,7 @@ function renderDebriefing() {
 
   function showSuccess() {
     statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center; animation:fadeIn 0.3s ease-out;';
+    statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
     statusBox.innerHTML =
       '<div style="display:flex; align-items:center; justify-content:center; gap:10px;">' +
         '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
@@ -1232,7 +1506,7 @@ function renderDebriefing() {
 
   function showFailure() {
     statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; animation:fadeIn 0.3s ease-out;';
+    statusBox.style.cssText = 'display:block; margin-top:20px;';
 
     var alert = el('div', {
       style: 'padding:16px 18px; background:#fff5f5; border-radius:10px; border-left:4px solid #e03131; text-align:left;'
