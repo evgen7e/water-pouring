@@ -134,50 +134,54 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   pointer-events: none;
 }
 
-/* Кнопка слива — как на панели стиральной машины */
+/* Кнопка слива — A6c, неоморфная, голубая, с жирнением */
 .jar-drain {
-  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 60%, #dee2e6 100%);
-  border: 1px solid #adb5bd;
+  background: linear-gradient(180deg, #f0f8ff 0%, #e7f5ff 100%);
+  border: none;
   border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #495057;
+  color: #339af0;
   margin-top: 8px;
-  padding: 11px;
+  padding: 10px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    0 2px 0 #adb5bd,
-    0 3px 6px rgba(0,0,0,0.08),
+    0 2px 0 #a5d8ff,
+    0 3px 8px rgba(51,154,240,0.12),
     inset 0 1px 0 rgba(255,255,255,0.9);
-  transition: all 0.1s ease-out;
+  transition: background 0.15s, box-shadow 0.15s, color 0.15s, transform 0.1s;
 }
 .jar-drain:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fff5f5 0%, #ffe3e3 60%, #ffc9c9 100%);
-  border-color: #fa5252;
-  color: #c92a2a;
+  background: linear-gradient(180deg, #e7f5ff 0%, #d0ebff 100%);
+  color: #1864ab;
   box-shadow:
-    0 2px 0 #e03131,
-    0 4px 10px rgba(224,49,49,0.25),
-    inset 0 1px 0 rgba(255,255,255,0.8);
+    0 2px 0 #74c0fc,
+    0 4px 12px rgba(28,126,214,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.9);
 }
 .jar-drain:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    0 0 0 #adb5bd,
-    0 1px 2px rgba(0,0,0,0.1),
-    inset 0 2px 4px rgba(0,0,0,0.15);
+    0 0 0 #a5d8ff,
+    0 1px 3px rgba(0,0,0,0.08),
+    inset 0 2px 4px rgba(28,126,214,0.15);
 }
 .jar-drain:disabled {
   opacity: 0.35;
-  cursor: not-allowed;
-  background: linear-gradient(180deg, #f1f3f5 0%, #e9ecef 100%);
+  background: #f1f3f5;
+  box-shadow: none;
+  color: #adb5bd;
 }
 .jar-drain svg { width: 100%; height: 100%; display: block; }
+.jar-drain svg path { stroke-width: 2.2; transition: stroke-width 0.15s; }
+.jar-drain svg path.wave { stroke-width: 1.3; }
+.jar-drain:hover:not(:disabled) svg path { stroke-width: 2.5; }
+.jar-drain:hover:not(:disabled) svg path.wave { stroke-width: 1.5; }
 
 .drag-ghost {
   position: fixed; pointer-events: none; z-index: 9999;
@@ -566,12 +570,13 @@ var POUR_SVG =
     '<path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</svg>';
 
-/* Кнопка слива — символ воронки, как на панели стиральной машины */
+/* Кнопка слива — A6c: стрелка + чаша + волна */
 var DRAIN_SYMBOL_SVG =
-  '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M 5 7 L 27 7 L 19 18 L 19 24 L 13 24 L 13 18 Z" ' +
-      'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<line x1="8" y1="28" x2="24" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M 16 5 L 16 14"/>' +
+    '<path d="M 12 11 L 16 15 L 20 11"/>' +
+    '<path d="M 5 19 Q 5 27 16 27 Q 27 27 27 19"/>' +
+    '<path class="wave" d="M 8 22 Q 10 20.5 12 22 T 16 22 T 20 22 T 24 22" opacity="0.7"/>' +
   '</svg>';
 
 /* ==================================================================
@@ -606,7 +611,13 @@ function init() {
 }
 
 function renderResume(savedState, savedData) {
+  // КРИТИЧНО: восстановить всё состояние ДО show(), иначе saveState() затрёт пустыми
+  EXP.group = savedState.group;
+  EXP.practiceTasks = savedState.practiceTasks || [];
+  EXP.mainTasks = savedState.mainTasks || [];
+  EXP.scaleOrder = savedState.scaleOrder || null;
   EXP.debugState = savedState.debugState;
+
   var card = el('div', { class: 'card center', style: 'margin:20px auto; max-width:500px;' });
 
   if (savedState.debugState.type === 'debriefing') {
