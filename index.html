@@ -153,8 +153,6 @@ var STORAGE_KEY_DATA = 'luchins_data';
 
 var CSV_DELIMITER = ';';
 
-var DROP_PADDING = 30;
-
 var CSV_COLUMNS = [
   'participant_id',
   'started_at',
@@ -972,7 +970,7 @@ function renderTrial(phase, index) {
       if (!dragging.started && Math.sqrt(dx * dx + dy * dy) > 5) startDragVisual();
       if (dragging.started) {
         moveGhost(e.clientX, e.clientY);
-        updateDropTargets(e.clientX, e.clientY);
+        updateDropTargets();
       }
     });
 
@@ -980,10 +978,11 @@ function renderTrial(phase, index) {
       if (!dragging || dragging.jar !== jar) return;
       try { glass.releasePointerCapture(e.pointerId); } catch(err) {}
       if (dragging.started) {
-        var fromJar = dragging.jar, x = e.clientX, y = e.clientY;
+        var fromJar = dragging.jar;
+        var ghostRect = getGhostRect();
         endDragVisual();
         dragging = null;
-        performDrop(fromJar, x, y);
+        performDrop(fromJar, ghostRect);
       } else {
         dragging = null;
       }
@@ -1024,12 +1023,31 @@ function renderTrial(phase, index) {
     dragging.ghost.style.top = (y - dragging.offsetY) + 'px';
   }
 
-  function updateDropTargets(x, y) {
+  function getGhostRect() {
+    if (dragging && dragging.ghost && dragging.ghost.parentNode) {
+      return dragging.ghost.getBoundingClientRect();
+    }
+    return null;
+  }
+
+  function rectsOverlap(r1, r2) {
+    return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+  }
+
+  function overlapArea(r1, r2) {
+    var xOverlap = Math.max(0, Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left));
+    var yOverlap = Math.max(0, Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top));
+    return xOverlap * yOverlap;
+  }
+
+  function updateDropTargets() {
+    var ghostRect = getGhostRect();
+    if (!ghostRect) return;
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === dragging.jar) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
-      var over = x >= r.left - DROP_PADDING && x <= r.right + DROP_PADDING && y >= r.top - DROP_PADDING && y <= r.bottom + DROP_PADDING;
-      jarRefs[j].glass.classList.toggle('drop-hover', over && cur[j] < cap[j]);
+      var overlap = rectsOverlap(ghostRect, r);
+      jarRefs[j].glass.classList.toggle('drop-hover', overlap && cur[j] < cap[j]);
     });
   }
 
@@ -1045,22 +1063,17 @@ function renderTrial(phase, index) {
     document.body.style.cursor = '';
   }
 
-  function performDrop(fromJar, x, y) {
+  function performDrop(fromJar, ghostRect) {
+    if (!ghostRect) return;
     var bestJar = null;
-    var bestDist = Infinity;
+    var bestArea = 0;
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === fromJar) return;
       if (cur[j] >= cap[j]) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
-      var inside = x >= r.left - DROP_PADDING && x <= r.right + DROP_PADDING && y >= r.top - DROP_PADDING && y <= r.bottom + DROP_PADDING;
-      if (!inside) return;
-      var cx = (r.left + r.right) / 2;
-      var cy = (r.top + r.bottom) / 2;
-      var dx = x - cx;
-      var dy = y - cy;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < bestDist) {
-        bestDist = dist;
+      var area = overlapArea(ghostRect, r);
+      if (area > bestArea) {
+        bestArea = area;
         bestJar = j;
       }
     });
