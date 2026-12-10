@@ -143,8 +143,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
-var RESEARCHER_EMAIL = 'researcher@example.com';
+var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
+var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -1065,20 +1065,34 @@ function renderTrial(phase, index) {
 
   function performDrop(fromJar, ghostRect) {
     if (!ghostRect) return;
-    var bestJar = null;
-    var bestArea = 0;
+  
+    var ghostCx = (ghostRect.left + ghostRect.right) / 2;
+    var ghostCy = (ghostRect.top + ghostRect.bottom) / 2;
+  
+    var candidates = [];
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === fromJar) return;
       if (cur[j] >= cap[j]) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
+      if (!rectsOverlap(ghostRect, r)) return;
       var area = overlapArea(ghostRect, r);
-      if (area > bestArea) {
-        bestArea = area;
-        bestJar = j;
-      }
+      var cx = (r.left + r.right) / 2;
+      var cy = (r.top + r.bottom) / 2;
+      var dx = ghostCx - cx;
+      var dy = ghostCy - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      candidates.push({ jar: j, area: area, dist: dist });
     });
-    if (bestJar) pour(fromJar, bestJar);
-  }
+  
+    if (candidates.length === 0) return;
+  
+    candidates.sort(function(x, y) {
+      if (y.area !== x.area) return y.area - x.area;
+      return x.dist - y.dist;
+    });
+  
+    pour(fromJar, candidates[0].jar);
+}
 
   function showStatus(text, color) {
     statusBanner.style.color = color || '#868e96';
