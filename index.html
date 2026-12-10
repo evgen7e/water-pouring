@@ -30,11 +30,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 }
 .rule-icon {
   flex-shrink: 0;
-  width: 44px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 44px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
   color: #339af0;
 }
 .rule-icon svg { width: 100%; height: 100%; display: block; }
@@ -51,20 +48,14 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   display: flex; flex-direction: column; align-items: center;
   width: 130px;
   touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
+  -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
 }
 .jar-tap {
-  background: none;
-  border: none;
-  padding: 0;
+  background: none; border: none; padding: 0;
   cursor: pointer;
-  width: 52px;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 52px; height: 72px;
+  display: flex; align-items: center; justify-content: center;
   border-radius: 8px;
   transition: transform 0.15s, background 0.15s;
   margin-bottom: 2px;
@@ -87,10 +78,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   overflow: hidden;
   z-index: 1;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; -webkit-user-drag: none;
   transition: box-shadow 0.2s, opacity 0.2s;
 }
 .jar-glass.can-drag { cursor: grab; }
@@ -138,11 +127,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background: linear-gradient(180deg, #f0f8ff 0%, #e7f5ff 100%);
   border: none;
   border-radius: 50%;
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
   cursor: pointer;
   color: #339af0;
   margin-top: 10px;
@@ -258,8 +244,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 }
 .consent-label input[type="checkbox"] {
   margin-top: 3px;
-  width: 16px;
-  height: 16px;
+  width: 16px; height: 16px;
   flex-shrink: 0;
   accent-color: #1c7ed6;
   cursor: pointer;
@@ -288,7 +273,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   font-size: 0.9em; text-align: center;
 }
 
-/* Опросник: вопрос слева, ответы справа */
 .scale-card {
   background: #f8f9fa; border-left: 4px solid #339af0;
   padding: 12px 16px; border-radius: 0 8px 8px 0;
@@ -299,7 +283,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   gap: 16px;
 }
 .scale-card.unanswered { border-left-color: #fa5252; background: #fff5f5; }
-
 .scale-text {
   font-weight: 500;
   font-size: 0.95em;
@@ -308,7 +291,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   min-width: 0;
   margin-bottom: 0;
 }
-
 .radio-group {
   display: flex;
   flex-wrap: wrap;
@@ -317,7 +299,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   justify-content: flex-end;
   max-width: 55%;
 }
-
 .radio-option {
   display: flex;
   flex-direction: column;
@@ -370,13 +351,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
     align-items: stretch;
     gap: 8px;
   }
-  .scale-text {
-    margin-bottom: 8px;
-  }
-  .radio-group {
-    justify-content: flex-start;
-    max-width: 100%;
-  }
+  .scale-text { margin-bottom: 8px; }
+  .radio-group { justify-content: flex-start; max-width: 100%; }
 }
 
 #debug-next-btn {
@@ -405,14 +381,80 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-// Реквизиты исследователя (для текста согласия на обработку ПД)
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
 var STORAGE_KEY_STATE = 'luchins_state';
 var STORAGE_KEY_DATA = 'luchins_data';
+
+var CSV_DELIMITER = ';';
+
+var CSV_COLUMNS = [
+  'participant_id',
+  'started_at',
+  'finished_at',
+  'full_name',
+  'gender',
+  'age',
+  'consent_accepted',
+  'consent_timestamp',
+  'group',
+  'solution_time_pract_1',
+  'solution_time_pract_2',
+  'solution_time_pract_3',
+  'solution_time_train_1',
+  'solution_time_train_2',
+  'solution_time_train_3',
+  'solution_time_train_4',
+  'solution_time_train_5',
+  'solution_time_critical',
+  'total_time_pract_1',
+  'total_time_pract_2',
+  'total_time_pract_3',
+  'total_time_train_1',
+  'total_time_train_2',
+  'total_time_train_3',
+  'total_time_train_4',
+  'total_time_train_5',
+  'total_time_critical',
+  'solution_path_pract_1',
+  'solution_path_pract_2',
+  'solution_path_pract_3',
+  'solution_path_train_1',
+  'solution_path_train_2',
+  'solution_path_train_3',
+  'solution_path_train_4',
+  'solution_path_train_5',
+  'solution_path_critical',
+  'steps_pract_1',
+  'steps_pract_2',
+  'steps_pract_3',
+  'steps_train_1',
+  'steps_train_2',
+  'steps_train_3',
+  'steps_train_4',
+  'steps_train_5',
+  'steps_critical',
+  'solved_pract_1',
+  'solved_pract_2',
+  'solved_pract_3',
+  'solved_train_1',
+  'solved_train_2',
+  'solved_train_3',
+  'solved_train_4',
+  'solved_train_5',
+  'solved_critical',
+  'danek_presentation_order',
+  'danek_q1',
+  'danek_q2',
+  'danek_q3',
+  'danek_q4',
+  'danek_q5',
+  'danek_q6',
+  'danek_q7'
+];
 
 var PRACTICE_TASKS = [
   { original_id: 1, a: 3, b: 20, c: 10, target: 7, type: 'practice_1step' },
@@ -469,7 +511,16 @@ var EXP = {
   group: null,
   practiceTasks: [],
   mainTasks: [],
-  data: { group: null, demographics: {}, trials: [], danek: {}, critical_solved: null },
+  data: {
+    participant_id: null,
+    started_at: null,
+    finished_at: null,
+    group: null,
+    demographics: {},
+    trials: [],
+    danek: {},
+    critical_solved: null
+  },
   debugState: { type: 'init' },
   finished: false,
   scaleOrder: null
@@ -551,6 +602,24 @@ function show(node) {
   saveState();
 }
 
+/* Преобразование семантического действия в метку для CSV */
+function actionToText(action) {
+  if (action === 'RESET') return '⇓';
+  if (action.indexOf('fill_') === 0) return action.charAt(5).toUpperCase() + '↑';
+  if (action.indexOf('empty_') === 0) return action.charAt(6).toUpperCase() + '↓';
+  if (action.indexOf('pour_') === 0) {
+    return action.charAt(5).toUpperCase() + '→' + action.charAt(7).toUpperCase();
+  }
+  return action;
+}
+
+function genParticipantId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+}
+
 /* ==================================================================
    SVG-ИКОНКИ
    ================================================================== */
@@ -618,6 +687,109 @@ var DRAIN_SYMBOL_SVG =
   '</svg>';
 
 /* ==================================================================
+   CSV — сборка
+   ================================================================== */
+function csvEscape(val) {
+  if (val === null || val === undefined) return '""';
+  var s = String(val);
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function findTrial(phase, originalId) {
+  for (var i = 0; i < EXP.data.trials.length; i++) {
+    var t = EXP.data.trials[i];
+    if (t.phase === phase && t.original_task_id === originalId) return t;
+  }
+  return null;
+}
+
+function findCriticalTrial() {
+  for (var i = 0; i < EXP.data.trials.length; i++) {
+    var t = EXP.data.trials[i];
+    if (t.task_type && t.task_type.indexOf('critical') === 0) return t;
+  }
+  return null;
+}
+
+function buildCSVRow() {
+  var d = EXP.data;
+  var demo = d.demographics || {};
+  var danek = d.danek || {};
+  var danekResp = danek.responses || {};
+
+  var row = {
+    participant_id: d.participant_id || '',
+    started_at: d.started_at || '',
+    finished_at: d.finished_at || '',
+    full_name: demo.full_name || '',
+    gender: demo.gender || '',
+    age: demo.age !== undefined && demo.age !== null ? demo.age : '',
+    consent_accepted: demo.consent_accepted ? 'TRUE' : '',
+    consent_timestamp: demo.consent_timestamp || '',
+    group: d.group !== null && d.group !== undefined ? d.group : ''
+  };
+
+  var slots = [
+    { key: 'pract_1', phase: 'practice', id: 1 },
+    { key: 'pract_2', phase: 'practice', id: 2 },
+    { key: 'pract_3', phase: 'practice', id: 3 },
+    { key: 'train_1', phase: 'main', id: 1 },
+    { key: 'train_2', phase: 'main', id: 2 },
+    { key: 'train_3', phase: 'main', id: 3 },
+    { key: 'train_4', phase: 'main', id: 4 },
+    { key: 'train_5', phase: 'main', id: 5 }
+  ];
+
+  slots.forEach(function(s) {
+    var t = findTrial(s.phase, s.id);
+    row['solution_time_' + s.key] = (t && t.time_to_solve_ms !== null && t.time_to_solve_ms !== undefined) ? t.time_to_solve_ms : '';
+    row['total_time_' + s.key] = t && t.total_time_ms !== undefined ? t.total_time_ms : '';
+    row['solution_path_' + s.key] = t && t.solution_path ? t.solution_path : '';
+    row['steps_' + s.key] = t && t.steps !== undefined ? t.steps : '';
+    row['solved_' + s.key] = t ? (t.solved ? 'TRUE' : 'FALSE') : '';
+  });
+
+  var ct = findCriticalTrial();
+  row['solution_time_critical'] = (ct && ct.time_to_solve_ms !== null && ct.time_to_solve_ms !== undefined) ? ct.time_to_solve_ms : '';
+  row['total_time_critical'] = ct && ct.total_time_ms !== undefined ? ct.total_time_ms : '';
+  row['solution_path_critical'] = ct && ct.solution_path ? ct.solution_path : '';
+  row['steps_critical'] = ct && ct.steps !== undefined ? ct.steps : '';
+  row['solved_critical'] = ct ? (ct.solved ? 'TRUE' : 'FALSE') : '';
+
+  row['danek_presentation_order'] = (danek.presentation_order || '').replace(/ -> /g, ' ');
+
+  for (var q = 1; q <= 7; q++) {
+    var qid = 'q' + q;
+    row['danek_' + qid] = (danekResp[qid] !== undefined && danekResp[qid] !== null) ? danekResp[qid] : '';
+  }
+
+  return row;
+}
+
+function buildCSV() {
+  var row = buildCSVRow();
+  var header = CSV_COLUMNS.map(function(c) { return csvEscape(c); }).join(CSV_DELIMITER);
+  var dataLine = CSV_COLUMNS.map(function(c) { return csvEscape(row[c]); }).join(CSV_DELIMITER);
+  return header + '\r\n' + dataLine;
+}
+
+function utf8ToBase64(str) {
+  try {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  } catch(e) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+}
+
+function makeCSVFilename() {
+  var ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  return 'data_' + ts + '.csv';
+}
+
+/* ==================================================================
    ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
    ================================================================== */
 function init() {
@@ -634,6 +806,8 @@ function init() {
   var groups = [1, 2, 3];
   EXP.group = groups.indexOf(forced) >= 0 ? forced : groups[Math.floor(Math.random() * groups.length)];
   EXP.data.group = EXP.group;
+  EXP.data.participant_id = genParticipantId();
+  EXP.data.started_at = new Date().toISOString();
   EXP.practiceTasks = PRACTICE_TASKS.slice();
   var pool = TASK_POOLS[EXP.group];
   EXP.mainTasks = shuffle(pool.training).concat([pool.critical]);
@@ -661,7 +835,6 @@ function renderResume(savedState, savedData) {
   }
 
   var card = el('div', { class: 'card center', style: 'margin:20px auto; max-width:500px;' });
-
   card.appendChild(el('h2', { style: 'font-size:1.4em;' }, 'Эксперимент уже начат'));
   card.appendChild(el('p', { style: 'color:#495057; line-height:1.5; margin-bottom:20px;' },
     'Похоже, вы уже начали эксперимент ранее. Все ваши ответы сохранены — можно продолжить с того же места.'));
@@ -670,7 +843,6 @@ function renderResume(savedState, savedData) {
     style: 'min-width:220px;',
     onclick: resumeFromState
   }, 'Продолжить'));
-
   show(card);
 }
 
@@ -686,14 +858,6 @@ function resumeFromState() {
   EXP.data = savedData;
 
   var s = savedState.debugState;
-
-  if (s.type === 'practice' || s.type === 'main') {
-    var phase = s.type;
-    var order = s.index + 1;
-    EXP.data.trials = EXP.data.trials.filter(function(t) {
-      return !(t.phase === phase && t.presentation_order === order);
-    });
-  }
 
   if (s.type === 'welcome') renderWelcome();
   else if (s.type === 'demographics') renderDemographics();
@@ -785,21 +949,15 @@ function getConsentTextHTML() {
 
 function showConsentModal() {
   if (document.querySelector('.modal-overlay')) return;
-
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) {
     if (e.target === overlay) close();
   });
-
   var modal = el('div', { class: 'modal-content' });
-  modal.innerHTML =
-    '<button class="modal-close" aria-label="Закрыть">×</button>' +
-    getConsentTextHTML();
+  modal.innerHTML = '<button class="modal-close" aria-label="Закрыть">×</button>' + getConsentTextHTML();
   modal.querySelector('.modal-close').addEventListener('click', close);
-
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
-
   function close() {
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.removeEventListener('keydown', onEsc);
@@ -976,12 +1134,10 @@ function renderInstruction() {
 
 function showInstructionsModal() {
   if (document.querySelector('.modal-overlay')) return;
-
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) {
     if (e.target === overlay) close();
   });
-
   var modal = el('div', { class: 'modal-content' },
     el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
     el('h3', { style: 'margin-top:0;' }, 'Как решать задачи'),
@@ -1008,10 +1164,8 @@ function showInstructionsModal() {
         el('li', null, 'Цель достигнута, когда в любом сосуде ровно нужный объём.'),
         el('li', null, 'Кнопка «Готово» активируется только после этого.')))
   );
-
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
-
   function close() {
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.removeEventListener('keydown', onEsc);
@@ -1022,22 +1176,18 @@ function showInstructionsModal() {
 
 function showInsightModal() {
   if (document.querySelector('.modal-overlay')) return;
-
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) {
     if (e.target === overlay) close();
   });
-
   var modal = el('div', { class: 'modal-content' },
     el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
     el('h3', { style: 'margin-top:0;' }, 'Что такое инсайт?'),
     el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin-top:12px; line-height:1.5; font-size:0.95em;' },
       el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML }))
   );
-
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
-
   function close() {
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.removeEventListener('keydown', onEsc);
@@ -1059,8 +1209,10 @@ function renderTrial(phase, index) {
   var cap = { a: task.a, b: task.b, c: task.c };
   var cur = { a: 0, b: 0, c: 0 };
   var st = {
-    steps: 0, total: 0, resets: 0, log: [],
-    submitting: false, animating: false, timeout: false, skipArmed: false,
+    log: [],
+    submitting: false,
+    animating: false,
+    skipArmed: false,
     firstSolveTime: null
   };
   var startTime = performance.now();
@@ -1121,7 +1273,6 @@ function renderTrial(phase, index) {
 
   var skipTimer = setTimeout(function() {
     if (st.submitting) return;
-    st.timeout = true;
     skipBtn.style.display = 'inline-block';
     showStatus('Вы можете пропустить задачу (см. кнопку внизу).', '#868e96');
   }, 600000);
@@ -1274,14 +1425,14 @@ function renderTrial(phase, index) {
   function fill(jar) {
     if (isLocked() || cur[jar] === cap[jar] || st.submitting || st.animating) return;
     cur[jar] = cap[jar];
-    st.steps++; st.total++; st.log.push('fill_' + jar);
+    st.log.push('fill_' + jar);
     updateUI(); checkSolved();
   }
 
   function empty(jar) {
     if (isLocked() || cur[jar] === 0 || st.submitting || st.animating) return;
     cur[jar] = 0;
-    st.steps++; st.total++; st.log.push('empty_' + jar);
+    st.log.push('empty_' + jar);
     updateUI(); checkSolved();
   }
 
@@ -1320,7 +1471,7 @@ function renderTrial(phase, index) {
       fromGlass.style.zIndex = '';
       cur[from] -= amt;
       cur[to] += amt;
-      st.steps++; st.total++; st.log.push('pour_' + from + '_' + to);
+      st.log.push('pour_' + from + '_' + to);
       st.animating = false;
       updateUI();
       checkSolved();
@@ -1330,7 +1481,7 @@ function renderTrial(phase, index) {
   function reset() {
     if (isLocked() || st.submitting || st.animating) return;
     cur = { a: 0, b: 0, c: 0 };
-    st.steps = 0; st.resets++; st.log.push('RESET');
+    st.log.push('RESET');
     updateUI(); checkSolved();
   }
 
@@ -1360,15 +1511,17 @@ function renderTrial(phase, index) {
     if (st.submitting || st.animating) return;
     st.submitting = true;
     clearTimeout(skipTimer);
+
+    var pathText = st.log.map(actionToText).join(' ');
     var rec = {
-      phase: phase, assigned_group: EXP.group, presentation_order: index + 1,
-      original_task_id: task.original_id, task_type: task.type,
-      capacities: cap.a + '-' + cap.b + '-' + cap.c, target: task.target,
-      solved: solved, timeout_reached: st.timeout,
-      steps_final_attempt: st.steps, total_clicks: st.total, reset_count: st.resets,
-      action_sequence: st.log.join(' -> '),
+      phase: phase,
+      original_task_id: task.original_id,
+      task_type: task.type,
+      solved: solved,
       time_to_solve_ms: st.firstSolveTime,
-      total_time_ms: Math.round(performance.now() - startTime)
+      total_time_ms: Math.round(performance.now() - startTime),
+      solution_path: pathText,
+      steps: st.log.length
     };
     EXP.data.trials.push(rec);
     if (task.type.indexOf('critical') === 0) EXP.data.critical_solved = solved;
@@ -1497,11 +1650,12 @@ function renderDanekScales() {
 }
 
 /* ==================================================================
-   ДЕБРИФИНГ С ОТПРАВКОЙ
+   ДЕБРИФИНГ С ОТПРАВКОЙ CSV
    ================================================================== */
 function renderDebriefing() {
   EXP.debugState = { type: 'debriefing' };
   EXP.finished = true;
+  if (!EXP.data.finished_at) EXP.data.finished_at = new Date().toISOString();
   save();
 
   var statusBox = el('div', { id: 'send-status' });
@@ -1598,59 +1752,82 @@ function renderDebriefing() {
     return;
   }
 
-  var payload = {
+  var csvWithBom = '\uFEFF' + buildCSV();
+  var fileName = makeCSVFilename();
+  var base64 = utf8ToBase64(csvWithBom);
+
+  var primaryPayload = {
     access_key: WEB3FORMS_ACCESS_KEY,
     subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
     from_name: 'Эксперимент «Сосуды»',
     email: 'noreply@web3forms.com',
-    group: EXP.data.group,
-    demographics: JSON.stringify(EXP.data.demographics, null, 2),
-    trials: JSON.stringify(EXP.data.trials, null, 2),
-    danek: JSON.stringify(EXP.data.danek, null, 2),
-    critical_solved: String(EXP.data.critical_solved),
-    full_data: JSON.stringify(EXP.data, null, 2)
+    group: String(EXP.data.group),
+    participant_id: EXP.data.participant_id,
+    full_name: (EXP.data.demographics && EXP.data.demographics.full_name) || '',
+    attachment: base64,
+    attachment_name: fileName,
+    csv_content: csvWithBom
   };
 
-  console.log('[Web3Forms] Отправка данных, группа', EXP.data.group);
-
-  fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  })
-  .then(function(r) {
-    return r.json().then(function(data) {
-      return { ok: r.ok, status: r.status, data: data };
-    }).catch(function() {
-      return { ok: r.ok, status: r.status, data: null };
+  function doFetch(payload) {
+    return fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(r) {
+      return r.json().then(function(data) {
+        return { ok: r.ok, status: r.status, data: data };
+      }).catch(function() {
+        return { ok: r.ok, status: r.status, data: null };
+      });
     });
-  })
-  .then(function(res) {
-    if (!res.ok) {
-      console.error('[Web3Forms] HTTP ' + res.status, res.data);
+  }
+
+  console.log('[Web3Forms] Отправка данных, группа', EXP.data.group, ', файл', fileName);
+
+  doFetch(primaryPayload)
+    .then(function(res) {
+      if (res.ok && res.data && res.data.success === true) {
+        console.log('[Web3Forms] OK (with attachment)', res.data);
+        showSuccess();
+        return null;
+      }
+      console.warn('[Web3Forms] Первичная отправка не удалась, пробуем без attachment', res);
+      var fallbackPayload = {
+        access_key: primaryPayload.access_key,
+        subject: primaryPayload.subject,
+        from_name: primaryPayload.from_name,
+        email: primaryPayload.email,
+        group: primaryPayload.group,
+        participant_id: primaryPayload.participant_id,
+        full_name: primaryPayload.full_name,
+        csv_content: csvWithBom
+      };
+      return doFetch(fallbackPayload);
+    })
+    .then(function(res) {
+      if (res === null) return;
+      if (res.ok && res.data && res.data.success === true) {
+        console.log('[Web3Forms] OK (fallback text)', res.data);
+        showSuccess();
+        return;
+      }
+      console.error('[Web3Forms] Обе отправки не удались', res);
       showFailure();
-      return;
-    }
-    if (!res.data || res.data.success !== true) {
-      console.warn('[Web3Forms] success=false', res.data);
+    })
+    .catch(function(err) {
+      console.error('[Web3Forms] Ошибка сети', err);
       showFailure();
-      return;
-    }
-    console.log('[Web3Forms] OK', res.data);
-    showSuccess();
-  })
-  .catch(function(err) {
-    console.error('[Web3Forms] Ошибка сети', err);
-    showFailure();
-  });
+    });
 }
 
 function downloadData() {
-  var blob = new Blob([JSON.stringify(EXP.data, null, 2)], { type: 'application/json' });
+  var csvWithBom = '\uFEFF' + buildCSV();
+  var blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'data_g' + EXP.data.group + '_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
+  a.download = makeCSVFilename();
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
