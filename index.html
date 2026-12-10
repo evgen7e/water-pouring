@@ -7,179 +7,57 @@
 <title>Эксперимент «Сосуды»</title>
 <style>
 * { box-sizing: border-box; }
-body, input, button, select, textarea {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+body, input, button, select, textarea { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-size: 15px; }
 body.dragging-active { overflow: hidden; touch-action: none; }
 .screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 10px; }
-.card {
-  background: #fff; border-radius: 10px; padding: 20px 24px;
-  border: 1px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  width: 100%; max-width: 750px; margin: 0 auto; position: relative;
-}
+.card { background: #fff; border-radius: 10px; padding: 20px 24px; border: 1px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; max-width: 750px; margin: 0 auto; position: relative; }
 .center { text-align: center; }
 h2, h3, .scale-text, .balance-text { text-wrap: balance; }
 h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 
 .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
-.rule-item {
-  display: flex; align-items: center; gap: 12px;
-  background: #f8f9fa; border-radius: 8px; padding: 10px 14px;
-  border: 1px solid #e9ecef;
-}
-.rule-icon {
-  flex-shrink: 0;
-  width: 44px; height: 48px;
-  display: flex; align-items: center; justify-content: center;
-  color: #339af0;
-}
+.rule-item { display: flex; align-items: center; gap: 12px; background: #f8f9fa; border-radius: 8px; padding: 10px 14px; border: 1px solid #e9ecef; }
+.rule-icon { flex-shrink: 0; width: 44px; height: 48px; display: flex; align-items: center; justify-content: center; color: #339af0; }
 .rule-icon svg { width: 100%; height: 100%; display: block; }
 .rule-text { font-size: 0.9em; }
 .rule-text strong { color: #212529; }
 
 .task-layout { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
-.jars-stage {
-  display: flex; justify-content: center; align-items: flex-end;
-  gap: 40px; margin: 10px 0 0 0; padding-bottom: 5px;
-  width: 100%;
-}
-.jar-wrapper {
-  display: flex; flex-direction: column; align-items: center;
-  width: 130px;
-  touch-action: none;
-  -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none;
-}
-.jar-tap {
-  background: none; border: none; padding: 0;
-  cursor: pointer;
-  width: 52px; height: 72px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 8px;
-  transition: transform 0.15s, background 0.15s;
-  margin-bottom: 2px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
+.jars-stage { display: flex; justify-content: center; align-items: flex-end; gap: 40px; margin: 10px 0 0 0; padding-bottom: 5px; width: 100%; }
+.jar-wrapper { display: flex; flex-direction: column; align-items: center; width: 130px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.jar-tap { background: none; border: none; padding: 0; cursor: pointer; width: 52px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 8px; transition: transform 0.15s, background 0.15s; margin-bottom: 2px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .jar-tap:hover:not(:disabled) { background: rgba(51,154,240,0.10); transform: scale(1.06); }
 .jar-tap:active:not(:disabled) { transform: scale(0.94); }
 .jar-tap:disabled { opacity: 0.3; cursor: not-allowed; }
 .jar-tap svg { width: 100%; height: 100%; display: block; }
 
-.jar-glass {
-  width: 85px;
-  border: 3px solid #adb5bd;
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-  position: relative;
-  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(233,236,239,0.4));
-  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
-  overflow: hidden;
-  z-index: 1;
-  touch-action: none;
-  user-select: none; -webkit-user-select: none;
-  -webkit-touch-callout: none; -webkit-user-drag: none;
-  transition: box-shadow 0.2s, opacity 0.2s;
-}
+.jar-glass { width: 85px; border: 3px solid #adb5bd; border-top: none; border-radius: 0 0 12px 12px; position: relative; background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(233,236,239,0.4)); box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15); overflow: hidden; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; transition: box-shadow 0.2s, opacity 0.2s; }
 .jar-glass.can-drag { cursor: grab; }
 .jar-glass.can-drag:active { cursor: grabbing; }
 .jar-glass.dragging { opacity: 0.35; }
-.jar-glass.drop-target {
-  box-shadow: 0 0 0 3px #74c0fc, 0 8px 16px -3px rgba(51,154,240,0.4);
-  animation: pulse-target 1.4s ease-in-out infinite;
-}
-.jar-glass.drop-hover {
-  box-shadow: 0 0 0 4px #1c7ed6, 0 10px 22px -3px rgba(28,126,214,0.55);
-  transform: translateY(-3px);
-}
-.jar-glass.target-hit {
-  box-shadow: 0 0 0 3px #40c057, 0 0 22px rgba(64,192,87,0.45);
-}
-.jar-glass.target-hit .water-fill {
-  background: linear-gradient(180deg, rgba(105,219,124,0.9) 0%, rgba(55,178,77,0.95) 100%);
-}
-@keyframes pulse-target {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
-.water-fill {
-  position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
-  background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%);
-  transition: height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: inset 0 5px 10px rgba(255,255,255,0.3);
-  pointer-events: none;
-}
-.jar-label {
-  position: absolute; bottom: 3px; left: 0; right: 0;
-  text-align: center; font-weight: 700; font-size: 0.78em;
-  color: #1864ab;
-  text-shadow: 0 0 4px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95);
-  z-index: 2; pointer-events: none;
-}
-.jar-caption {
-  margin-top: 6px; font-weight: 700; font-size: 0.95em;
-  color: #495057; text-align: center;
-  pointer-events: none;
-}
+.jar-glass.drop-target { box-shadow: 0 0 0 3px #74c0fc, 0 8px 16px -3px rgba(51,154,240,0.4); animation: pulse-target 1.4s ease-in-out infinite; }
+.jar-glass.drop-hover { box-shadow: 0 0 0 4px #1c7ed6, 0 10px 22px -3px rgba(28,126,214,0.55); transform: translateY(-3px); }
+.jar-glass.target-hit { box-shadow: 0 0 0 3px #40c057, 0 0 22px rgba(64,192,87,0.45); }
+.jar-glass.target-hit .water-fill { background: linear-gradient(180deg, rgba(105,219,124,0.9) 0%, rgba(55,178,77,0.95) 100%); }
+@keyframes pulse-target { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.water-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%); transition: height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: inset 0 5px 10px rgba(255,255,255,0.3); pointer-events: none; }
+.jar-label { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 0.78em; color: #1864ab; text-shadow: 0 0 4px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95); z-index: 2; pointer-events: none; }
+.jar-caption { margin-top: 6px; font-weight: 700; font-size: 0.95em; color: #495057; text-align: center; pointer-events: none; }
 
-.jar-drain {
-  background: linear-gradient(180deg, #f0f8ff 0%, #e7f5ff 100%);
-  border: none;
-  border-radius: 50%;
-  width: 56px; height: 56px;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
-  color: #339af0;
-  margin-top: 10px;
-  padding: 12px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  box-shadow:
-    0 2px 0 #a5d8ff,
-    0 3px 8px rgba(51,154,240,0.12),
-    inset 0 1px 0 rgba(255,255,255,0.9);
-  transition: background 0.15s, box-shadow 0.15s, color 0.15s, transform 0.1s;
-}
-.jar-drain:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e7f5ff 0%, #d0ebff 100%);
-  color: #1864ab;
-  box-shadow:
-    0 2px 0 #74c0fc,
-    0 4px 12px rgba(28,126,214,0.22),
-    inset 0 1px 0 rgba(255,255,255,0.9);
-}
-.jar-drain:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    0 0 0 #a5d8ff,
-    0 1px 3px rgba(0,0,0,0.08),
-    inset 0 2px 4px rgba(28,126,214,0.15);
-}
-.jar-drain:disabled {
-  opacity: 0.35;
-  background: #f1f3f5;
-  box-shadow: none;
-  color: #adb5bd;
-  cursor: not-allowed;
-}
+.jar-drain { background: linear-gradient(180deg, #f0f8ff 0%, #e7f5ff 100%); border: none; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #339af0; margin-top: 10px; padding: 12px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 0 #a5d8ff, 0 3px 8px rgba(51,154,240,0.12), inset 0 1px 0 rgba(255,255,255,0.9); transition: background 0.15s, box-shadow 0.15s, color 0.15s, transform 0.1s; }
+.jar-drain:hover:not(:disabled) { background: linear-gradient(180deg, #e7f5ff 0%, #d0ebff 100%); color: #1864ab; box-shadow: 0 2px 0 #74c0fc, 0 4px 12px rgba(28,126,214,0.22), inset 0 1px 0 rgba(255,255,255,0.9); }
+.jar-drain:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 #a5d8ff, 0 1px 3px rgba(0,0,0,0.08), inset 0 2px 4px rgba(28,126,214,0.15); }
+.jar-drain:disabled { opacity: 0.35; background: #f1f3f5; box-shadow: none; color: #adb5bd; cursor: not-allowed; }
 .jar-drain svg { width: 100%; height: 100%; display: block; }
 .jar-drain svg path { stroke-width: 2.6; transition: stroke-width 0.15s; }
 .jar-drain svg path.wave { stroke-width: 1.6; }
 .jar-drain:hover:not(:disabled) svg path:not(.wave) { stroke-width: 3; }
 .jar-drain:hover:not(:disabled) svg path.wave { stroke-width: 1.9; }
 
-.drag-ghost {
-  position: fixed; pointer-events: none; z-index: 9999;
-  border: 3px solid #1c7ed6; border-radius: 0 0 12px 12px;
-  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
-}
+.drag-ghost { position: fixed; pointer-events: none; z-index: 9999; border: 3px solid #1c7ed6; border-radius: 0 0 12px 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
 
-.btn {
-  background: #339af0; color: #fff; border: none; padding: 10px 24px;
-  font-size: 1em; font-weight: bold; border-radius: 6px; cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
-}
+.btn { background: #339af0; color: #fff; border: none; padding: 10px 24px; font-size: 1em; font-weight: bold; border-radius: 6px; cursor: pointer; transition: background 0.2s, opacity 0.2s; }
 .btn:hover:not(:disabled) { background: #1c7ed6; }
 .btn-green { background: #40c057; }
 .btn-green:hover:not(:disabled) { background: #37b24d; }
@@ -189,12 +67,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .btn-red:hover:not(:disabled) { background: #c92a2a; }
 .btn:disabled { cursor: not-allowed; opacity: 0.4; }
 
-.btn-icon {
-  background: #fff; border: 1px solid #ced4da; border-radius: 6px;
-  width: 34px; height: 34px; padding: 6px; cursor: pointer;
-  color: #495057; display: inline-flex; align-items: center; justify-content: center;
-  transition: all 0.15s; flex-shrink: 0;
-}
+.btn-icon { background: #fff; border: 1px solid #ced4da; border-radius: 6px; width: 34px; height: 34px; padding: 6px; cursor: pointer; color: #495057; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
 .btn-icon:hover:not(:disabled) { background: #f1f3f5; border-color: #868e96; color: #212529; }
 .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
 .btn-icon svg { width: 100%; height: 100%; }
@@ -207,134 +80,38 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .gender-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .gender-row label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
 
-.field-error {
-  color: #c92a2a;
-  font-size: 0.82em;
-  margin-top: 4px;
-  font-weight: 500;
-  display: none;
-}
+.field-error { color: #c92a2a; font-size: 0.82em; margin-top: 4px; font-weight: 500; display: none; }
 .field-error.visible { display: block; }
-.form-control.input-error {
-  border-color: #ffa8a8;
-  background: #fff5f5;
-}
+.form-control.input-error { border-color: #ffa8a8; background: #fff5f5; }
 
-.consent-group {
-  margin-top: 16px;
-  padding: 12px 14px;
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  transition: background 0.15s, border-color 0.15s;
-}
-.consent-group.input-error {
-  background: #fff5f5;
-  border-color: #ffa8a8;
-}
-.consent-label {
-  display: flex !important;
-  align-items: flex-start;
-  gap: 10px;
-  font-weight: 400 !important;
-  font-size: 0.9em !important;
-  cursor: pointer;
-  line-height: 1.45;
-  margin: 0;
-}
-.consent-label input[type="checkbox"] {
-  margin-top: 3px;
-  width: 16px; height: 16px;
-  flex-shrink: 0;
-  accent-color: #1c7ed6;
-  cursor: pointer;
-}
-.consent-link {
-  color: #1c7ed6;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 500;
-}
+.consent-group { margin-top: 16px; padding: 12px 14px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; transition: background 0.15s, border-color 0.15s; }
+.consent-group.input-error { background: #fff5f5; border-color: #ffa8a8; }
+.consent-label { display: flex !important; align-items: flex-start; gap: 10px; font-weight: 400 !important; font-size: 0.9em !important; cursor: pointer; line-height: 1.45; margin: 0; }
+.consent-label input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: #1c7ed6; cursor: pointer; }
+.consent-link { color: #1c7ed6; text-decoration: underline; cursor: pointer; font-weight: 500; }
 .consent-link:hover { color: #1864ab; }
 
-.header-info {
-  background: #f8f9fa; padding: 10px 15px; border-radius: 8px;
-  margin-bottom: 10px; border: 1px solid #dee2e6; text-align: center; width: 100%;
-}
+.header-info { background: #f8f9fa; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #dee2e6; text-align: center; width: 100%; }
 .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
 .header-top h3 { margin: 0; font-size: 1.05em; text-align: left; }
-.target-badge {
-  display: inline-block; font-size: 1em;
-  background: #fff0f0; padding: 6px 16px; border-radius: 6px;
-  border: 1px solid #ffc9c9;
-}
-.status-banner {
-  min-height: 20px; margin-bottom: 8px; font-weight: 600;
-  font-size: 0.9em; text-align: center;
-}
+.target-badge { display: inline-block; font-size: 1em; background: #fff0f0; padding: 6px 16px; border-radius: 6px; border: 1px solid #ffc9c9; }
+.status-banner { min-height: 20px; margin-bottom: 8px; font-weight: 600; font-size: 0.9em; text-align: center; }
 
-.scale-card {
-  background: #f8f9fa; border-left: 4px solid #339af0;
-  padding: 12px 16px; border-radius: 0 8px 8px 0;
-  margin-bottom: 12px; text-align: left;
-  transition: background 0.2s, border-color 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
+.scale-card { background: #f8f9fa; border-left: 4px solid #339af0; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 12px; text-align: left; transition: background 0.2s, border-color 0.2s; display: flex; align-items: center; gap: 16px; }
 .scale-card.unanswered { border-left-color: #fa5252; background: #fff5f5; }
-.scale-text {
-  font-weight: 500;
-  font-size: 0.95em;
-  color: #212529;
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
-}
-.radio-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex-shrink: 0;
-  justify-content: flex-end;
-  max-width: 55%;
-}
-.radio-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  min-width: 22px;
-}
+.scale-text { font-weight: 500; font-size: 0.95em; color: #212529; flex: 1; min-width: 0; margin-bottom: 0; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; justify-content: flex-end; max-width: 55%; }
+.radio-option { display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 22px; }
 .radio-option input { width: 16px; height: 16px; margin-bottom: 2px; accent-color: #1c7ed6; cursor: pointer; }
 .radio-option span { font-size: 0.85em; font-weight: 600; color: #495057; }
 
 .footer-controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; margin-top: 14px; }
 
-.modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 10001; padding: 20px;
-  animation: fadeIn 0.15s ease-out;
-}
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10001; padding: 20px; animation: fadeIn 0.15s ease-out; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.modal-content {
-  background: #fff; border-radius: 10px;
-  padding: 20px 24px;
-  max-width: 600px; width: 100%;
-  max-height: 85vh; overflow-y: auto;
-  position: relative;
-  animation: slideUp 0.2s ease-out;
-}
-.modal-close {
-  position: absolute; top: 8px; right: 12px;
-  background: none; border: none;
-  font-size: 1.8em; line-height: 1;
-  color: #868e96; cursor: pointer;
-  padding: 4px 8px; border-radius: 4px;
-}
+.modal-content { background: #fff; border-radius: 10px; padding: 20px 24px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; animation: slideUp 0.2s ease-out; }
+.modal-close { position: absolute; top: 8px; right: 12px; background: none; border: none; font-size: 1.8em; line-height: 1; color: #868e96; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
 .modal-close:hover { background: #f1f3f5; color: #212529; }
 
 #send-status { display: none; margin-top: 20px; }
@@ -346,28 +123,14 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   .jar-drain { width: 50px; height: 50px; padding: 11px; }
   .rules-grid { grid-template-columns: 1fr; }
   .card { padding: 15px; }
-  .scale-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
+  .scale-card { flex-direction: column; align-items: stretch; gap: 8px; }
   .scale-text { margin-bottom: 8px; }
   .radio-group { justify-content: flex-start; max-width: 100%; }
 }
 
-#debug-next-btn {
-  position: fixed; bottom: 10px; right: 10px; z-index: 9999;
-  background: #f59f00; color: white; border: none; padding: 8px 16px;
-  border-radius: 15px; font-weight: bold; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
+#debug-next-btn { position: fixed; bottom: 10px; right: 10px; z-index: 9999; background: #f59f00; color: white; border: none; padding: 8px 16px; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 #debug-next-btn:hover { background: #e67700; }
-#debug-prev-btn {
-  position: fixed; bottom: 10px; left: 10px; z-index: 9999;
-  background: #868e96; color: white; border: none; padding: 8px 16px;
-  border-radius: 15px; font-weight: bold; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
+#debug-prev-btn { position: fixed; bottom: 10px; left: 10px; z-index: 9999; background: #868e96; color: white; border: none; padding: 8px 16px; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 #debug-prev-btn:hover { background: #495057; }
 </style>
 </head>
@@ -377,12 +140,11 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 /* ==================================================================
    КОНФИГУРАЦИЯ
    ================================================================== */
-// Web3Forms — закомментировать на время тестов:
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -390,6 +152,8 @@ var STORAGE_KEY_STATE = 'luchins_state';
 var STORAGE_KEY_DATA = 'luchins_data';
 
 var CSV_DELIMITER = ';';
+
+var DROP_PADDING = 30;
 
 var CSV_COLUMNS = [
   'participant_id',
@@ -401,50 +165,52 @@ var CSV_COLUMNS = [
   'consent_accepted',
   'consent_timestamp',
   'group',
+  'presentation_order_pract',
+  'presentation_order_set',
   'solution_time_pract_1',
   'solution_time_pract_2',
   'solution_time_pract_3',
-  'solution_time_train_1',
-  'solution_time_train_2',
-  'solution_time_train_3',
-  'solution_time_train_4',
-  'solution_time_train_5',
+  'solution_time_set_1',
+  'solution_time_set_2',
+  'solution_time_set_3',
+  'solution_time_set_4',
+  'solution_time_set_5',
   'solution_time_critical',
   'total_time_pract_1',
   'total_time_pract_2',
   'total_time_pract_3',
-  'total_time_train_1',
-  'total_time_train_2',
-  'total_time_train_3',
-  'total_time_train_4',
-  'total_time_train_5',
+  'total_time_set_1',
+  'total_time_set_2',
+  'total_time_set_3',
+  'total_time_set_4',
+  'total_time_set_5',
   'total_time_critical',
   'solution_path_pract_1',
   'solution_path_pract_2',
   'solution_path_pract_3',
-  'solution_path_train_1',
-  'solution_path_train_2',
-  'solution_path_train_3',
-  'solution_path_train_4',
-  'solution_path_train_5',
+  'solution_path_set_1',
+  'solution_path_set_2',
+  'solution_path_set_3',
+  'solution_path_set_4',
+  'solution_path_set_5',
   'solution_path_critical',
   'steps_pract_1',
   'steps_pract_2',
   'steps_pract_3',
-  'steps_train_1',
-  'steps_train_2',
-  'steps_train_3',
-  'steps_train_4',
-  'steps_train_5',
+  'steps_set_1',
+  'steps_set_2',
+  'steps_set_3',
+  'steps_set_4',
+  'steps_set_5',
   'steps_critical',
   'solved_pract_1',
   'solved_pract_2',
   'solved_pract_3',
-  'solved_train_1',
-  'solved_train_2',
-  'solved_train_3',
-  'solved_train_4',
-  'solved_train_5',
+  'solved_set_1',
+  'solved_set_2',
+  'solved_set_3',
+  'solved_set_4',
+  'solved_set_5',
   'solved_critical',
   'danek_presentation_order',
   'danek_q1',
@@ -465,31 +231,31 @@ var PRACTICE_TASKS = [
 var TASK_POOLS = {
   1: {
     training: [
-      { original_id: 1, a: 8, b: 42, c: 23, target: 35, type: 'train_3step' },
-      { original_id: 2, a: 9, b: 52, c: 24, target: 46, type: 'train_3step' },
-      { original_id: 3, a: 7, b: 55, c: 36, target: 33, type: 'train_3step' },
-      { original_id: 4, a: 6, b: 61, c: 32, target: 41, type: 'train_3step' },
-      { original_id: 5, a: 8, b: 65, c: 39, target: 42, type: 'train_3step' }
+      { original_id: 1, a: 8, b: 42, c: 23, target: 35, type: 'set_3step' },
+      { original_id: 2, a: 9, b: 52, c: 24, target: 46, type: 'set_3step' },
+      { original_id: 3, a: 7, b: 55, c: 36, target: 33, type: 'set_3step' },
+      { original_id: 4, a: 6, b: 61, c: 32, target: 41, type: 'set_3step' },
+      { original_id: 5, a: 8, b: 65, c: 39, target: 42, type: 'set_3step' }
     ],
     critical: { original_id: 6, a: 7, b: 43, c: 26, target: 19, type: 'critical_1step' }
   },
   2: {
     training: [
-      { original_id: 1, a: 7, b: 45, c: 18, target: 16, type: 'train_3step_alt' },
-      { original_id: 2, a: 9, b: 51, c: 16, target: 28, type: 'train_3step_alt' },
-      { original_id: 3, a: 6, b: 55, c: 19, target: 23, type: 'train_3step_alt' },
-      { original_id: 4, a: 8, b: 63, c: 17, target: 37, type: 'train_3step_alt' },
-      { original_id: 5, a: 6, b: 67, c: 29, target: 15, type: 'train_3step_alt' }
+      { original_id: 1, a: 7, b: 45, c: 18, target: 16, type: 'set_3step_alt' },
+      { original_id: 2, a: 9, b: 51, c: 16, target: 28, type: 'set_3step_alt' },
+      { original_id: 3, a: 6, b: 55, c: 19, target: 23, type: 'set_3step_alt' },
+      { original_id: 4, a: 8, b: 63, c: 17, target: 37, type: 'set_3step_alt' },
+      { original_id: 5, a: 6, b: 67, c: 29, target: 15, type: 'set_3step_alt' }
     ],
     critical: { original_id: 6, a: 6, b: 61, c: 32, target: 41, type: 'critical_3step' }
   },
   3: {
     training: [
-      { original_id: 1, a: 5, b: 41, c: 34, target: 29, type: 'train_1step' },
-      { original_id: 2, a: 6, b: 45, c: 21, target: 15, type: 'train_1step' },
-      { original_id: 3, a: 8, b: 54, c: 35, target: 27, type: 'train_1step' },
-      { original_id: 4, a: 7, b: 61, c: 36, target: 29, type: 'train_1step' },
-      { original_id: 5, a: 9, b: 68, c: 45, target: 36, type: 'train_1step' }
+      { original_id: 1, a: 5, b: 41, c: 34, target: 29, type: 'set_1step' },
+      { original_id: 2, a: 6, b: 45, c: 21, target: 15, type: 'set_1step' },
+      { original_id: 3, a: 8, b: 54, c: 35, target: 27, type: 'set_1step' },
+      { original_id: 4, a: 7, b: 61, c: 36, target: 29, type: 'set_1step' },
+      { original_id: 5, a: 9, b: 68, c: 45, target: 36, type: 'set_1step' }
     ],
     critical: { original_id: 6, a: 6, b: 61, c: 32, target: 41, type: 'critical_3step' }
   }
@@ -602,7 +368,6 @@ function show(node) {
   saveState();
 }
 
-/* Преобразование семантического действия в метку для CSV */
 function actionToText(action) {
   if (action === 'RESET') return '⇓';
   if (action.indexOf('fill_') === 0) return action.charAt(5).toUpperCase() + '↑';
@@ -657,34 +422,10 @@ function makeTapSVG(idSuffix) {
   '</svg>';
 }
 
-var RESET_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M3 12 a9 9 0 1 1 3 6.7"/>' +
-    '<path d="M3 5 V12 H10"/>' +
-  '</svg>';
-
-var INFO_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<circle cx="12" cy="12" r="10"/>' +
-    '<line x1="12" y1="16" x2="12" y2="12"/>' +
-    '<line x1="12" y1="8" x2="12.01" y2="8"/>' +
-  '</svg>';
-
-var POUR_SVG =
-  '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' +
-    '<path d="M 4 10 L 4 32 Q 4 36 8 36 L 14 36 Q 18 36 18 32 L 18 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="M 5.5 22 L 5.5 31 Q 5.5 34.5 8 34.5 L 14 34.5 Q 16.5 34.5 16.5 31 L 16.5 22 Z" fill="#74c0fc" opacity="0.7"/>' +
-    '<path d="M 26 10 L 26 32 Q 26 36 30 36 L 36 36 Q 40 36 40 32 L 40 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '</svg>';
-
-var DRAIN_SYMBOL_SVG =
-  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M 16 5 L 16 14"/>' +
-    '<path d="M 12 11 L 16 15 L 20 11"/>' +
-    '<path d="M 5 19 Q 5 27 16 27 Q 27 27 27 19"/>' +
-    '<path class="wave" d="M 8 22 Q 10 20.5 12 22 T 16 22 T 20 22 T 24 22" opacity="0.7"/>' +
-  '</svg>';
+var RESET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 a9 9 0 1 1 3 6.7"/><path d="M3 5 V12 H10"/></svg>';
+var INFO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+var POUR_SVG = '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><path d="M 4 10 L 4 32 Q 4 36 8 36 L 14 36 Q 18 36 18 32 L 18 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/><path d="M 5.5 22 L 5.5 31 Q 5.5 34.5 8 34.5 L 14 34.5 Q 16.5 34.5 16.5 31 L 16.5 22 Z" fill="#74c0fc" opacity="0.7"/><path d="M 26 10 L 26 32 Q 26 36 30 36 L 36 36 Q 40 36 40 32 L 40 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/><path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var DRAIN_SYMBOL_SVG = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M 16 5 L 16 14"/><path d="M 12 11 L 16 15 L 20 11"/><path d="M 5 19 Q 5 27 16 27 Q 27 27 27 19"/><path class="wave" d="M 8 22 Q 10 20.5 12 22 T 16 22 T 20 22 T 24 22" opacity="0.7"/></svg>';
 
 /* ==================================================================
    CSV — сборка
@@ -711,6 +452,17 @@ function findCriticalTrial() {
   return null;
 }
 
+function getPresentationOrderPract() {
+  return (EXP.practiceTasks || []).map(function(t) { return t.original_id; }).join(' ');
+}
+
+function getPresentationOrderSet() {
+  return (EXP.mainTasks || [])
+    .filter(function(t) { return t.type.indexOf('critical') !== 0; })
+    .map(function(t) { return t.original_id; })
+    .join(' ');
+}
+
 function buildCSVRow() {
   var d = EXP.data;
   var demo = d.demographics || {};
@@ -726,18 +478,20 @@ function buildCSVRow() {
     age: demo.age !== undefined && demo.age !== null ? demo.age : '',
     consent_accepted: demo.consent_accepted ? 'TRUE' : '',
     consent_timestamp: demo.consent_timestamp || '',
-    group: d.group !== null && d.group !== undefined ? d.group : ''
+    group: d.group !== null && d.group !== undefined ? d.group : '',
+    presentation_order_pract: getPresentationOrderPract(),
+    presentation_order_set: getPresentationOrderSet()
   };
 
   var slots = [
     { key: 'pract_1', phase: 'practice', id: 1 },
     { key: 'pract_2', phase: 'practice', id: 2 },
     { key: 'pract_3', phase: 'practice', id: 3 },
-    { key: 'train_1', phase: 'main', id: 1 },
-    { key: 'train_2', phase: 'main', id: 2 },
-    { key: 'train_3', phase: 'main', id: 3 },
-    { key: 'train_4', phase: 'main', id: 4 },
-    { key: 'train_5', phase: 'main', id: 5 }
+    { key: 'set_1', phase: 'main', id: 1 },
+    { key: 'set_2', phase: 'main', id: 2 },
+    { key: 'set_3', phase: 'main', id: 3 },
+    { key: 'set_4', phase: 'main', id: 4 },
+    { key: 'set_5', phase: 'main', id: 5 }
   ];
 
   slots.forEach(function(s) {
@@ -808,7 +562,7 @@ function init() {
   EXP.data.group = EXP.group;
   EXP.data.participant_id = genParticipantId();
   EXP.data.started_at = new Date().toISOString();
-  EXP.practiceTasks = PRACTICE_TASKS.slice();
+  EXP.practiceTasks = shuffle(PRACTICE_TASKS.slice());
   var pool = TASK_POOLS[EXP.group];
   EXP.mainTasks = shuffle(pool.training).concat([pool.critical]);
   save();
@@ -858,6 +612,17 @@ function resumeFromState() {
   EXP.data = savedData;
 
   var s = savedState.debugState;
+
+  if (s.type === 'practice' || s.type === 'main') {
+    var arr = s.type === 'practice' ? EXP.practiceTasks : EXP.mainTasks;
+    var task = arr[s.index];
+    if (task) {
+      EXP.data.trials = EXP.data.trials.filter(function(t) {
+        return !(t.phase === s.type && t.original_task_id === task.original_id);
+      });
+      save();
+    }
+  }
 
   if (s.type === 'welcome') renderWelcome();
   else if (s.type === 'demographics') renderDemographics();
@@ -950,9 +715,7 @@ function getConsentTextHTML() {
 function showConsentModal() {
   if (document.querySelector('.modal-overlay')) return;
   var overlay = el('div', { class: 'modal-overlay' });
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) close();
-  });
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
   var modal = el('div', { class: 'modal-content' });
   modal.innerHTML = '<button class="modal-close" aria-label="Закрыть">×</button>' + getConsentTextHTML();
   modal.querySelector('.modal-close').addEventListener('click', close);
@@ -980,41 +743,21 @@ function renderDemographics() {
   var gX = el('input', { type: 'radio', name: 'gender', value: 'X' });
 
   var consentCb = el('input', { type: 'checkbox' });
-  var consentLink = el('a', {
-    class: 'consent-link',
-    href: '#',
-    onclick: function(e) { e.preventDefault(); showConsentModal(); }
-  }, 'согласием на обработку персональных данных');
-
-  var consentLabel = el('label', { class: 'consent-label' },
-    consentCb,
-    el('span', null, 'Я ознакомлен(а) и согласен(на) с ', consentLink, ' ', el('span', { class: 'req' }, '*'))
-  );
-
+  var consentLink = el('a', { class: 'consent-link', href: '#', onclick: function(e) { e.preventDefault(); showConsentModal(); } }, 'согласием на обработку персональных данных');
+  var consentLabel = el('label', { class: 'consent-label' }, consentCb, el('span', null, 'Я ознакомлен(а) и согласен(на) с ', consentLink, ' ', el('span', { class: 'req' }, '*')));
   var consentGroup = el('div', { class: 'consent-group' }, consentLabel, consentErr);
 
   nameInput.addEventListener('input', function() { clearErr(nameInput, nameErr); });
   ageInput.addEventListener('input', function() { clearErr(ageInput, ageErr); });
-  [gM, gF, gX].forEach(function(r) {
-    r.addEventListener('change', function() {
-      genderErr.classList.remove('visible');
-      genderErr.textContent = '';
-    });
-  });
+  [gM, gF, gX].forEach(function(r) { r.addEventListener('change', function() { genderErr.classList.remove('visible'); genderErr.textContent = ''; }); });
   consentCb.addEventListener('change', function() {
-    if (consentCb.checked) {
-      consentGroup.classList.remove('input-error');
-      consentErr.classList.remove('visible');
-      consentErr.textContent = '';
-    }
+    if (consentCb.checked) { consentGroup.classList.remove('input-error'); consentErr.classList.remove('visible'); consentErr.textContent = ''; }
   });
 
   var card = el('div', { class: 'card', style: 'max-width:500px; margin:20px auto;' },
     el('h2', null, 'Анкета участника'),
     el('p', { style: 'color:#6c757d; border-bottom:2px solid #e9ecef; padding-bottom:8px; font-size:0.9em; margin-bottom:12px;' }, 'Пожалуйста, заполните краткую информацию.'),
-    el('div', { class: 'form-group' },
-      el('label', null, 'Фамилия и Имя ', el('span', { class: 'req' }, '*')),
-      nameInput, nameErr),
+    el('div', { class: 'form-group' }, el('label', null, 'Фамилия и Имя ', el('span', { class: 'req' }, '*')), nameInput, nameErr),
     el('div', { class: 'form-group' },
       el('label', null, 'Пол ', el('span', { class: 'req' }, '*')),
       el('div', { class: 'gender-row' },
@@ -1022,23 +765,13 @@ function renderDemographics() {
         el('label', null, gF, ' Женский'),
         el('label', null, gX, ' Предпочитаю не указывать')),
       genderErr),
-    el('div', { class: 'form-group' },
-      el('label', null, 'Возраст (полных лет) ', el('span', { class: 'req' }, '*')),
-      ageInput, ageErr),
+    el('div', { class: 'form-group' }, el('label', null, 'Возраст (полных лет) ', el('span', { class: 'req' }, '*')), ageInput, ageErr),
     consentGroup,
     el('button', { class: 'btn', style: 'width:100%; margin-top:16px;', onclick: submit }, 'Продолжить'));
   show(card);
 
-  function clearErr(input, err) {
-    input.classList.remove('input-error');
-    err.classList.remove('visible');
-    err.textContent = '';
-  }
-  function setErr(input, err, msg) {
-    if (input) input.classList.add('input-error');
-    err.textContent = msg;
-    err.classList.add('visible');
-  }
+  function clearErr(input, err) { input.classList.remove('input-error'); err.classList.remove('visible'); err.textContent = ''; }
+  function setErr(input, err, msg) { if (input) input.classList.add('input-error'); err.textContent = msg; err.classList.add('visible'); }
 
   function submit() {
     var name = nameInput.value.trim();
@@ -1049,50 +782,20 @@ function renderDemographics() {
 
     clearErr(nameInput, nameErr);
     clearErr(ageInput, ageErr);
-    genderErr.classList.remove('visible');
-    genderErr.textContent = '';
-    consentGroup.classList.remove('input-error');
-    consentErr.classList.remove('visible');
-    consentErr.textContent = '';
+    genderErr.classList.remove('visible'); genderErr.textContent = '';
+    consentGroup.classList.remove('input-error'); consentErr.classList.remove('visible'); consentErr.textContent = '';
 
-    if (!name) {
-      setErr(nameInput, nameErr, 'Пожалуйста, укажите имя и фамилию');
-      hasErrors = true;
-    } else if (!/^[А-Яа-яЁё\s-]+$/.test(name)) {
-      setErr(nameInput, nameErr, 'Пожалуйста, используйте русские буквы');
-      hasErrors = true;
-    } else if (words.length !== 2) {
-      setErr(nameInput, nameErr, 'Введите ровно два слова — имя и фамилию');
-      hasErrors = true;
-    }
+    if (!name) { setErr(nameInput, nameErr, 'Пожалуйста, укажите имя и фамилию'); hasErrors = true; }
+    else if (!/^[А-Яа-яЁё\s-]+$/.test(name)) { setErr(nameInput, nameErr, 'Пожалуйста, используйте русские буквы'); hasErrors = true; }
+    else if (words.length !== 2) { setErr(nameInput, nameErr, 'Введите ровно два слова — имя и фамилию'); hasErrors = true; }
 
-    if (!genderEl) {
-      genderErr.textContent = 'Пожалуйста, выберите пол';
-      genderErr.classList.add('visible');
-      hasErrors = true;
-    }
-
-    if (!age || age < 14 || age > 99) {
-      setErr(ageInput, ageErr, 'Укажите возраст от 14 до 99 лет');
-      hasErrors = true;
-    }
-
-    if (!consentCb.checked) {
-      consentGroup.classList.add('input-error');
-      consentErr.textContent = 'Необходимо согласие на обработку персональных данных';
-      consentErr.classList.add('visible');
-      hasErrors = true;
-    }
+    if (!genderEl) { genderErr.textContent = 'Пожалуйста, выберите пол'; genderErr.classList.add('visible'); hasErrors = true; }
+    if (!age || age < 14 || age > 99) { setErr(ageInput, ageErr, 'Укажите возраст от 14 до 99 лет'); hasErrors = true; }
+    if (!consentCb.checked) { consentGroup.classList.add('input-error'); consentErr.textContent = 'Необходимо согласие на обработку персональных данных'; consentErr.classList.add('visible'); hasErrors = true; }
 
     if (hasErrors) return;
 
-    EXP.data.demographics = {
-      full_name: name,
-      gender: genderEl.value,
-      age: age,
-      consent_accepted: true,
-      consent_timestamp: new Date().toISOString()
-    };
+    EXP.data.demographics = { full_name: name, gender: genderEl.value, age: age, consent_accepted: true, consent_timestamp: new Date().toISOString() };
     save();
     renderInstruction();
   }
@@ -1104,22 +807,10 @@ function renderInstruction() {
     el('h2', null, 'Как решать задачи'),
     el('p', { html: 'Перед вами будут <strong>три пустых сосуда</strong> разной вместимости <span style="white-space:nowrap;">(A, B и C)</span>. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
     el('div', { class: 'rules-grid' },
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: makeTapSVG('instr') }),
-        el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })
-      ),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: POUR_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })
-      ),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })
-      ),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: RESET_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' })
-      )
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: makeTapSVG('instr') }), el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: POUR_SVG }), el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }), el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: RESET_SVG }), el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
     ),
     el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin:16px 0 12px 0; font-size:0.95em; border-radius:0 8px 8px 0;' },
       el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Дополнительно:'),
@@ -1135,26 +826,16 @@ function renderInstruction() {
 function showInstructionsModal() {
   if (document.querySelector('.modal-overlay')) return;
   var overlay = el('div', { class: 'modal-overlay' });
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) close();
-  });
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
   var modal = el('div', { class: 'modal-content' },
     el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
     el('h3', { style: 'margin-top:0;' }, 'Как решать задачи'),
     el('p', { html: 'Перед вами <strong>три пустых сосуда</strong> разной вместимости. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
     el('div', { class: 'rules-grid', style: 'margin-top:10px;' },
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: makeTapSVG('modal') }),
-        el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: POUR_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
-      el('div', { class: 'rule-item' },
-        el('div', { class: 'rule-icon', html: RESET_SVG }),
-        el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: makeTapSVG('modal') }), el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: POUR_SVG }), el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }), el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
+      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: RESET_SVG }), el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
     ),
     el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin-top:16px; font-size:0.92em; border-radius:0 8px 8px 0;' },
       el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Важно:'),
@@ -1177,9 +858,7 @@ function showInstructionsModal() {
 function showInsightModal() {
   if (document.querySelector('.modal-overlay')) return;
   var overlay = el('div', { class: 'modal-overlay' });
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) close();
-  });
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
   var modal = el('div', { class: 'modal-content' },
     el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
     el('h3', { style: 'margin-top:0;' }, 'Что такое инсайт?'),
@@ -1208,13 +887,7 @@ function renderTrial(phase, index) {
 
   var cap = { a: task.a, b: task.b, c: task.c };
   var cur = { a: 0, b: 0, c: 0 };
-  var st = {
-    log: [],
-    submitting: false,
-    animating: false,
-    skipArmed: false,
-    firstSolveTime: null
-  };
+  var st = { log: [], submitting: false, animating: false, skipArmed: false, firstSolveTime: null };
   var startTime = performance.now();
   var maxCap = Math.max(cap.a, cap.b, cap.c);
   var maxPx = 130;
@@ -1355,7 +1028,7 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === dragging.jar) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
-      var over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      var over = x >= r.left - DROP_PADDING && x <= r.right + DROP_PADDING && y >= r.top - DROP_PADDING && y <= r.bottom + DROP_PADDING;
       jarRefs[j].glass.classList.toggle('drop-hover', over && cur[j] < cap[j]);
     });
   }
@@ -1373,12 +1046,25 @@ function renderTrial(phase, index) {
   }
 
   function performDrop(fromJar, x, y) {
-    var targetJar = null;
+    var bestJar = null;
+    var bestDist = Infinity;
     ['a', 'b', 'c'].forEach(function(j) {
+      if (j === fromJar) return;
+      if (cur[j] >= cap[j]) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && j !== fromJar) targetJar = j;
+      var inside = x >= r.left - DROP_PADDING && x <= r.right + DROP_PADDING && y >= r.top - DROP_PADDING && y <= r.bottom + DROP_PADDING;
+      if (!inside) return;
+      var cx = (r.left + r.right) / 2;
+      var cy = (r.top + r.bottom) / 2;
+      var dx = x - cx;
+      var dy = y - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestJar = j;
+      }
     });
-    if (targetJar && cur[targetJar] < cap[targetJar]) pour(fromJar, targetJar);
+    if (bestJar) pour(fromJar, bestJar);
   }
 
   function showStatus(text, color) {
@@ -1625,9 +1311,7 @@ function renderDanekScales() {
     if (unansweredCount > 0) {
       statusBanner.style.color = '#c92a2a';
       statusBanner.textContent = 'Ответьте на все вопросы — без ответа: ' + unansweredCount;
-      if (firstUnanswered) {
-        firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      if (firstUnanswered) firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     statusBanner.textContent = '';
@@ -1649,9 +1333,6 @@ function renderDanekScales() {
       el('button', { class: 'btn', onclick: submit }, 'Завершить'))));
 }
 
-/* ==================================================================
-   ДЕБРИФИНГ С ОТПРАВКОЙ CSV
-   ================================================================== */
 function renderDebriefing() {
   EXP.debugState = { type: 'debriefing' };
   EXP.finished = true;
@@ -1675,9 +1356,7 @@ function renderDebriefing() {
 
   function showFinishButton() {
     actionBox.innerHTML = '';
-    actionBox.appendChild(
-      el('button', { class: 'btn btn-green', style: 'min-width:220px;', onclick: onFinish }, 'Завершить')
-    );
+    actionBox.appendChild(el('button', { class: 'btn btn-green', style: 'min-width:220px;', onclick: onFinish }, 'Завершить'));
   }
 
   function showSending() {
@@ -1690,61 +1369,31 @@ function renderDebriefing() {
   function showSuccess() {
     statusBox.innerHTML = '';
     statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
-    statusBox.innerHTML =
-      '<div style="display:flex; align-items:center; justify-content:center; gap:10px;">' +
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-          '<polyline points="20 6 9 17 4 12"/>' +
-        '</svg>' +
-        '<span>Данные успешно отправлены экспериментатору</span>' +
-      '</div>';
+    statusBox.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; gap:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Данные успешно отправлены экспериментатору</span></div>';
     showFinishButton();
   }
 
   function showDownloadComplete() {
     statusBox.innerHTML = '';
     statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
-    statusBox.innerHTML =
-      '<div style="display:flex; align-items:center; justify-content:center; gap:10px;">' +
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-          '<polyline points="20 6 9 17 4 12"/>' +
-        '</svg>' +
-        '<span>Файл с данными сохранён</span>' +
-      '</div>';
+    statusBox.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; gap:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Файл с данными сохранён</span></div>';
     showFinishButton();
   }
 
   function showFailure() {
     statusBox.innerHTML = '';
     statusBox.style.cssText = 'display:block; margin-top:20px; padding:16px 18px; background:#fff5f5; border-radius:10px; border-left:4px solid #e03131; text-align:left;';
-    statusBox.innerHTML =
-      '<div style="display:flex; align-items:flex-start; gap:12px;">' +
-        '<div style="flex-shrink:0; color:#e03131; margin-top:1px;">' +
-          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>' +
-            '<line x1="12" y1="9" x2="12" y2="13"/>' +
-            '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
-          '</svg>' +
-        '</div>' +
-        '<div style="flex:1;">' +
-          '<div style="font-weight:600; color:#c92a2a; margin-bottom:6px; font-size:0.98em; line-height:1.3;">Отправка не удалась</div>' +
-          '<div style="color:#212529; line-height:1.5; font-size:0.9em;">Скачайте данные и отправьте их экспериментатору.</div>' +
-        '</div>' +
-      '</div>';
+    statusBox.innerHTML = '<div style="display:flex; align-items:flex-start; gap:12px;"><div style="flex-shrink:0; color:#e03131; margin-top:1px;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div style="flex:1;"><div style="font-weight:600; color:#c92a2a; margin-bottom:6px; font-size:0.98em; line-height:1.3;">Отправка не удалась</div><div style="color:#212529; line-height:1.5; font-size:0.9em;">Скачайте данные и отправьте их экспериментатору.</div></div></div>';
 
     actionBox.innerHTML = '';
     var btn = el('button', { class: 'btn', style: 'min-width:220px;' }, 'Скачать данные');
-    btn.addEventListener('click', function() {
-      downloadData();
-      showDownloadComplete();
-    });
+    btn.addEventListener('click', function() { downloadData(); showDownloadComplete(); });
     actionBox.appendChild(btn);
   }
 
   showSending();
 
-  var keyOk = WEB3FORMS_ACCESS_KEY
-    && WEB3FORMS_ACCESS_KEY.indexOf('ВСТАВЬТЕ') !== 0
-    && /^[0-9a-f-]{30,}$/i.test(WEB3FORMS_ACCESS_KEY);
+  var keyOk = WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.indexOf('ВСТАВЬТЕ') !== 0 && /^[0-9a-f-]{30,}$/i.test(WEB3FORMS_ACCESS_KEY);
 
   if (!keyOk) {
     console.error('[Web3Forms] Ключ не настроен.');
@@ -1775,11 +1424,7 @@ function renderDebriefing() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     }).then(function(r) {
-      return r.json().then(function(data) {
-        return { ok: r.ok, status: r.status, data: data };
-      }).catch(function() {
-        return { ok: r.ok, status: r.status, data: null };
-      });
+      return r.json().then(function(data) { return { ok: r.ok, status: r.status, data: data }; }).catch(function() { return { ok: r.ok, status: r.status, data: null }; });
     });
   }
 
