@@ -24,7 +24,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 .rule-text strong { color: #212529; }
 
 .task-layout { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
-.jars-stage { display: flex; justify-content: center; align-items: flex-end; gap: 40px; margin: 10px 0 0 0; padding-bottom: 5px; width: 100%; }
+.jars-stage { display: flex; justify-content: center; align-items: flex-end; gap: 60px; margin: 10px 0 0 0; padding-bottom: 5px; width: 100%; }
 .jar-wrapper { display: flex; flex-direction: column; align-items: center; width: 130px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .jar-tap { background: none; border: none; padding: 0; cursor: pointer; width: 52px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 8px; transition: transform 0.15s, background 0.15s; margin-bottom: 2px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .jar-tap:hover:not(:disabled) { background: rgba(51,154,240,0.10); transform: scale(1.06); }
@@ -1040,14 +1040,44 @@ function renderTrial(phase, index) {
     return xOverlap * yOverlap;
   }
 
+  function pickDropTarget(fromJar, ghostRect) {
+    if (!ghostRect) return null;
+    var ghostCx = (ghostRect.left + ghostRect.right) / 2;
+    var ghostCy = (ghostRect.top + ghostRect.bottom) / 2;
+
+    var candidates = [];
+    ['a', 'b', 'c'].forEach(function(j) {
+      if (j === fromJar) return;
+      if (cur[j] >= cap[j]) return;
+      var r = jarRefs[j].glass.getBoundingClientRect();
+      if (!rectsOverlap(ghostRect, r)) return;
+      var area = overlapArea(ghostRect, r);
+      var cx = (r.left + r.right) / 2;
+      var cy = (r.top + r.bottom) / 2;
+      var dx = ghostCx - cx;
+      var dy = ghostCy - cy;
+      candidates.push({ jar: j, area: area, dist: Math.sqrt(dx * dx + dy * dy) });
+    });
+
+    if (candidates.length === 0) return null;
+
+    candidates.sort(function(x, y) {
+      if (y.area !== x.area) return y.area - x.area;
+      return x.dist - y.dist;
+    });
+
+    return candidates[0].jar;
+  }
+
   function updateDropTargets() {
     var ghostRect = getGhostRect();
-    if (!ghostRect) return;
+    var winner = ghostRect ? pickDropTarget(dragging.jar, ghostRect) : null;
     ['a', 'b', 'c'].forEach(function(j) {
-      if (j === dragging.jar) return;
-      var r = jarRefs[j].glass.getBoundingClientRect();
-      var overlap = rectsOverlap(ghostRect, r);
-      jarRefs[j].glass.classList.toggle('drop-hover', overlap && cur[j] < cap[j]);
+      if (j === dragging.jar) {
+        jarRefs[j].glass.classList.remove('drop-hover');
+        return;
+      }
+      jarRefs[j].glass.classList.toggle('drop-hover', j === winner);
     });
   }
 
@@ -1064,35 +1094,9 @@ function renderTrial(phase, index) {
   }
 
   function performDrop(fromJar, ghostRect) {
-    if (!ghostRect) return;
-  
-    var ghostCx = (ghostRect.left + ghostRect.right) / 2;
-    var ghostCy = (ghostRect.top + ghostRect.bottom) / 2;
-  
-    var candidates = [];
-    ['a', 'b', 'c'].forEach(function(j) {
-      if (j === fromJar) return;
-      if (cur[j] >= cap[j]) return;
-      var r = jarRefs[j].glass.getBoundingClientRect();
-      if (!rectsOverlap(ghostRect, r)) return;
-      var area = overlapArea(ghostRect, r);
-      var cx = (r.left + r.right) / 2;
-      var cy = (r.top + r.bottom) / 2;
-      var dx = ghostCx - cx;
-      var dy = ghostCy - cy;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      candidates.push({ jar: j, area: area, dist: dist });
-    });
-  
-    if (candidates.length === 0) return;
-  
-    candidates.sort(function(x, y) {
-      if (y.area !== x.area) return y.area - x.area;
-      return x.dist - y.dist;
-    });
-  
-    pour(fromJar, candidates[0].jar);
-}
+    var winner = pickDropTarget(fromJar, ghostRect);
+    if (winner) pour(fromJar, winner);
+  }
 
   function showStatus(text, color) {
     statusBanner.style.color = color || '#868e96';
