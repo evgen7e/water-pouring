@@ -145,6 +145,18 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background-color: #40c057 !important;
 }
 
+/* Отключаем подсветку решения в режиме обучения — визуал идёт только через tutorial-target */
+body.tutorial-mode .jar-glass.target-hit {
+  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
+}
+body.tutorial-mode .jar-glass.target-hit .water-fill {
+  background: linear-gradient(180deg, rgba(116,192,252,0.8) 0%, rgba(28,126,214,0.9) 100%);
+}
+body.tutorial-mode .jar-glass.drop-target {
+  animation: none;
+  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
+}
+
 @keyframes tutorial-pulse {
   0%, 100% { box-shadow: 0 0 0 6px #fff, 0 0 0 10px rgba(116,192,252,1); }
   50%      { box-shadow: 0 0 0 6px #fff, 0 0 0 14px rgba(116,192,252,0.3); }
@@ -219,7 +231,7 @@ var STORAGE_KEY_DATA = 'luchins_data';
 var CSV_DELIMITER = ';';
 
 var CSV_COLUMNS = [
-  'participant_id','started_at','finished_at','full_name','gender','age','consent_accepted','consent_timestamp','group',
+  'participant_id','started_at','finished_at','full_name','gender','age','consent_accepted','consent_timestamp','device_type','group',
   'presentation_order_pract','presentation_order_set',
   'solution_time_pract_1','solution_time_pract_2','solution_time_pract_3',
   'solution_time_set_1','solution_time_set_2','solution_time_set_3','solution_time_set_4','solution_time_set_5',
@@ -322,6 +334,7 @@ var EXP = {
     started_at: null,
     finished_at: null,
     group: null,
+    device_type: null,
     demographics: {},
     trials: [],
     danek: {},
@@ -356,6 +369,21 @@ function saveState() {
 function loadState() { try { var raw = localStorage.getItem(STORAGE_KEY_STATE); return raw ? JSON.parse(raw) : null; } catch(e) { return null; } }
 function loadData() { try { var raw = localStorage.getItem(STORAGE_KEY_DATA); return raw ? JSON.parse(raw) : null; } catch(e) { return null; } }
 function clearAllStorage() { try { localStorage.removeItem(STORAGE_KEY_STATE); localStorage.removeItem(STORAGE_KEY_DATA); } catch(e) {} }
+
+function detectDeviceType() {
+  try {
+    if (typeof navigator === 'undefined' || typeof window === 'undefined') return 'desktop';
+    var ua = navigator.userAgent || '';
+    if (/iPad|Tablet/i.test(ua)) return 'mobile';
+    if (/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return 'mobile';
+    if (window.matchMedia) {
+      var coarse = window.matchMedia('(pointer: coarse)').matches;
+      var fine = window.matchMedia('(pointer: fine)').matches;
+      if (coarse && !fine) return 'mobile';
+    }
+    return 'desktop';
+  } catch(e) { return 'desktop'; }
+}
 
 function el(tag, attrs) {
   var node = document.createElement(tag);
@@ -454,6 +482,7 @@ function buildCSVRow() {
     full_name: demo.full_name || '', gender: demo.gender || '',
     age: demo.age !== undefined && demo.age !== null ? demo.age : '',
     consent_accepted: demo.consent_accepted ? 'TRUE' : '', consent_timestamp: demo.consent_timestamp || '',
+    device_type: d.device_type || '',
     group: d.group !== null && d.group !== undefined ? d.group : '',
     presentation_order_pract: getPresentationOrderPract(), presentation_order_set: getPresentationOrderSet()
   };
@@ -509,6 +538,7 @@ function init() {
   EXP.data.group = EXP.group;
   EXP.data.participant_id = genParticipantId();
   EXP.data.started_at = new Date().toISOString();
+  EXP.data.device_type = detectDeviceType();
   EXP.practiceTasks = shuffle(PRACTICE_TASKS.slice());
   var pool = TASK_POOLS[EXP.group];
   EXP.mainTasks = shuffle(pool.training).concat([pool.critical]);
@@ -768,6 +798,7 @@ function renderTutorial() {
   TUT.active = true;
   TUT.step = 0;
   TUT.refs = null;
+  document.body.classList.add('tutorial-mode');
   renderTrial('tutorial', 0);
 }
 
@@ -854,6 +885,7 @@ function finishTutorial() {
   TUT.active = false;
   TUT.step = 0;
   TUT.refs = null;
+  document.body.classList.remove('tutorial-mode');
   renderTrial('practice', 0);
 }
 
@@ -1040,7 +1072,8 @@ function renderTrial(phase, index) {
       ref.label.textContent = cur[jar] + ' / ' + cap[jar];
       ref.water.style.height = ((cur[jar] / cap[jar]) * 100) + '%';
       var isTarget = (cur[jar] === task.target);
-      ref.glass.classList.toggle('target-hit', isTarget);
+      // В режиме обучения target-hit не ставим — визуал через tutorial-target и tutorial-mode CSS
+      ref.glass.classList.toggle('target-hit', isTarget && !isTutorial);
       if (isTarget) hasTarget = true;
     });
     var locked = hasTarget;
