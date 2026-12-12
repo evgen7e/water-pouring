@@ -111,8 +111,72 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal-content { background: #fff; border-radius: 10px; padding: 20px 24px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; animation: slideUp 0.2s ease-out; }
-.modal-close { position: absolute; top: 8px; right: 12px; background: none; border: none; font-size: 1.8em; line-height: 1; color: #868e96; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+.modal-close {
+  position: absolute; top: 8px; right: 12px;
+  background: none; border: none;
+  color: #868e96; cursor: pointer;
+  border-radius: 4px;
+  width: 30px; height: 30px;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
 .modal-close:hover { background: #f1f3f5; color: #212529; }
+.modal-close svg { display: block; }
+
+/* ===== TUTORIAL ===== */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+.tutorial-target {
+  position: relative !important;
+  z-index: 1001 !important;
+  background-color: #fff !important;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 10px #74c0fc !important;
+  animation: tutorial-pulse 1.6s ease-in-out infinite;
+}
+
+.tutorial-target.btn-green {
+  background-color: #40c057 !important;
+}
+
+@keyframes tutorial-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px #fff, 0 0 0 10px rgba(116,192,252,1); }
+  50%      { box-shadow: 0 0 0 6px #fff, 0 0 0 14px rgba(116,192,252,0.3); }
+}
+
+.tutorial-tooltip {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 22px;
+  max-width: 520px;
+  width: calc(100% - 40px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  z-index: 1002;
+  text-align: center;
+  border: 2px solid #74c0fc;
+}
+
+.tutorial-tooltip-text {
+  font-size: 1em;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  color: #212529;
+  text-align: left;
+}
+
+.tutorial-tooltip .btn {
+  min-width: 140px;
+}
 
 #send-status { display: none; margin-top: 20px; }
 
@@ -126,6 +190,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   .scale-card { flex-direction: column; align-items: stretch; gap: 8px; }
   .scale-text { margin-bottom: 8px; }
   .radio-group { justify-content: flex-start; max-width: 100%; }
+  .tutorial-tooltip { bottom: 20px; padding: 14px 16px; }
 }
 
 #debug-next-btn { position: fixed; bottom: 10px; right: 10px; z-index: 9999; background: #f59f00; color: white; border: none; padding: 8px 16px; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
@@ -143,8 +208,8 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -154,70 +219,24 @@ var STORAGE_KEY_DATA = 'luchins_data';
 var CSV_DELIMITER = ';';
 
 var CSV_COLUMNS = [
-  'participant_id',
-  'started_at',
-  'finished_at',
-  'full_name',
-  'gender',
-  'age',
-  'consent_accepted',
-  'consent_timestamp',
-  'group',
-  'presentation_order_pract',
-  'presentation_order_set',
-  'solution_time_pract_1',
-  'solution_time_pract_2',
-  'solution_time_pract_3',
-  'solution_time_set_1',
-  'solution_time_set_2',
-  'solution_time_set_3',
-  'solution_time_set_4',
-  'solution_time_set_5',
+  'participant_id','started_at','finished_at','full_name','gender','age','consent_accepted','consent_timestamp','group',
+  'presentation_order_pract','presentation_order_set',
+  'solution_time_pract_1','solution_time_pract_2','solution_time_pract_3',
+  'solution_time_set_1','solution_time_set_2','solution_time_set_3','solution_time_set_4','solution_time_set_5',
   'solution_time_critical',
-  'total_time_pract_1',
-  'total_time_pract_2',
-  'total_time_pract_3',
-  'total_time_set_1',
-  'total_time_set_2',
-  'total_time_set_3',
-  'total_time_set_4',
-  'total_time_set_5',
+  'total_time_pract_1','total_time_pract_2','total_time_pract_3',
+  'total_time_set_1','total_time_set_2','total_time_set_3','total_time_set_4','total_time_set_5',
   'total_time_critical',
-  'solution_path_pract_1',
-  'solution_path_pract_2',
-  'solution_path_pract_3',
-  'solution_path_set_1',
-  'solution_path_set_2',
-  'solution_path_set_3',
-  'solution_path_set_4',
-  'solution_path_set_5',
+  'solution_path_pract_1','solution_path_pract_2','solution_path_pract_3',
+  'solution_path_set_1','solution_path_set_2','solution_path_set_3','solution_path_set_4','solution_path_set_5',
   'solution_path_critical',
-  'steps_pract_1',
-  'steps_pract_2',
-  'steps_pract_3',
-  'steps_set_1',
-  'steps_set_2',
-  'steps_set_3',
-  'steps_set_4',
-  'steps_set_5',
+  'steps_pract_1','steps_pract_2','steps_pract_3',
+  'steps_set_1','steps_set_2','steps_set_3','steps_set_4','steps_set_5',
   'steps_critical',
-  'solved_pract_1',
-  'solved_pract_2',
-  'solved_pract_3',
-  'solved_set_1',
-  'solved_set_2',
-  'solved_set_3',
-  'solved_set_4',
-  'solved_set_5',
+  'solved_pract_1','solved_pract_2','solved_pract_3',
+  'solved_set_1','solved_set_2','solved_set_3','solved_set_4','solved_set_5',
   'solved_critical',
-  'danek_presentation_order',
-  'danek_q1',
-  'danek_q2',
-  'danek_q3',
-  'danek_q4',
-  'danek_q5',
-  'danek_q6',
-  'danek_q7'
+  'danek_presentation_order','danek_q1','danek_q2','danek_q3','danek_q4','danek_q5','danek_q6','danek_q7'
 ];
 
 var PRACTICE_TASKS = [
@@ -271,6 +290,29 @@ var DANEK_SCALES = [
 
 var INSIGHT_TEXT_HTML = '<strong>Инсайт</strong> — это чувство, которое вы можете испытывать, когда ответ внезапно приходит вам в голову, как будто из ниоткуда, и кажется очевидным. Самым ярким примером инсайта, описанным в литературе, является случай Архимеда, который внезапно понял, как решить задачу, и выскочил из ванны с криком «Эврика!». Мы не ожидаем, что в этом исследовании вы испытаете такие же сильные чувства. Однако, если при решении задачи вы испытали нечто похожее на внезапное озарение, отметьте это при ответе на вопросы ниже.';
 
+/* ==================== TUTORIAL ==================== */
+var TUTORIAL_TASK = { original_id: 0, a: 3, b: 10, c: 5, target: 8, type: 'tutorial' };
+
+var TUTORIAL_STEPS = [
+  { type: 'info', targets: ['header'], text: 'Перед вами три пустых кувшина разной вместимости (A, B и C). Ваша цель — отмерить 8 литров воды так, чтобы они оказались в одном из кувшинов.', button: 'Понятно' },
+  { type: 'action', targets: ['tapA'], expect: 'fill_a', text: 'Чтобы наполнить кувшин водой, нажмите на значок крана над ним. Наполните кувшин A.' },
+  { type: 'info', targets: ['glassA'], text: 'Цифры 3/3 показывают текущий объем воды и общую вместимость. Кувшин A рассчитан на 3 литра и сейчас полностью заполнен.', button: 'Понятно' },
+  { type: 'action', targets: ['glassA', 'glassB'], expect: 'pour_a_b', text: 'Теперь перелейте воду из кувшина A в кувшин B. Для этого наведите курсор на кувшин A, зажмите левую кнопку мыши и перетащите его на кувшин B.' },
+  { type: 'action', targets: ['tapA'], expect: 'fill_a', text: 'В кувшине B теперь 3 литра. Наполните кувшин A еще раз, нажав на кран.' },
+  { type: 'action', targets: ['drainA'], expect: 'empty_a', text: 'Предположим, эта вода оказалась лишней. Чтобы вылить воду из кувшина, нажмите на значок слива под ним. Опустошите кувшин A.' },
+  { type: 'action', targets: ['tapC'], expect: 'fill_c', text: 'Чтобы получить 8 литров в кувшине B, не хватает еще 5 литров. Наполните кувшин C.' },
+  { type: 'action', targets: ['glassC', 'glassB'], expect: 'pour_c_b', text: 'Перелейте воду из кувшина C в кувшин B.' },
+  { type: 'info', targets: ['glassB'], text: 'Отлично! В кувшине B ровно 8 литров — задача решена.', button: 'Понятно' },
+  { type: 'action', targets: ['infoBtn'], expect: 'info_opened', text: 'Во время самостоятельной работы вы в любой момент можете открыть краткую памятку с правилами. Нажмите на значок i.' },
+  { type: 'info', targets: ['resetBtn'], text: 'Если вы запутаетесь в решении, нажмите на значок ↺. Он выльет воду из всех кувшинов и позволит начать текущую задачу заново.', button: 'Понятно' },
+  { type: 'action', targets: ['doneBtn'], expect: 'done', text: 'Когда нужный объем воды будет отмерен, внизу появится кнопка Готово. После нажатия на нее вы сразу перейдете к следующей задаче. Нажмите Готово, чтобы начать 3 тренировочные задачи.' }
+];
+
+var TUT = { active: false, step: 0, refs: null, overlay: null, tooltip: null };
+
+/* ==================================================================
+   СОСТОЯНИЕ
+   ================================================================== */
 var EXP = {
   group: null,
   practiceTasks: [],
@@ -293,24 +335,17 @@ var EXP = {
 /* ==================================================================
    УТИЛИТЫ
    ================================================================== */
-function shuffle(arr) {
-  var a = arr.slice();
-  for (var i = a.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1));
-    var t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
+function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-function save() {
-  try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(EXP.data)); } catch(e) {}
-}
+function save() { try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(EXP.data)); } catch(e) {} }
 
 function saveState() {
   try {
+    var st = EXP.debugState;
+    if (st.type === 'tutorial') return;
     localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({
       group: EXP.group,
-      debugState: EXP.debugState,
+      debugState: st,
       practiceTasks: EXP.practiceTasks,
       mainTasks: EXP.mainTasks,
       scaleOrder: EXP.scaleOrder
@@ -318,26 +353,9 @@ function saveState() {
   } catch(e) {}
 }
 
-function loadState() {
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY_STATE);
-    return raw ? JSON.parse(raw) : null;
-  } catch(e) { return null; }
-}
-
-function loadData() {
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY_DATA);
-    return raw ? JSON.parse(raw) : null;
-  } catch(e) { return null; }
-}
-
-function clearAllStorage() {
-  try {
-    localStorage.removeItem(STORAGE_KEY_STATE);
-    localStorage.removeItem(STORAGE_KEY_DATA);
-  } catch(e) {}
-}
+function loadState() { try { var raw = localStorage.getItem(STORAGE_KEY_STATE); return raw ? JSON.parse(raw) : null; } catch(e) { return null; } }
+function loadData() { try { var raw = localStorage.getItem(STORAGE_KEY_DATA); return raw ? JSON.parse(raw) : null; } catch(e) { return null; } }
+function clearAllStorage() { try { localStorage.removeItem(STORAGE_KEY_STATE); localStorage.removeItem(STORAGE_KEY_DATA); } catch(e) {} }
 
 function el(tag, attrs) {
   var node = document.createElement(tag);
@@ -370,40 +388,25 @@ function actionToText(action) {
   if (action === 'RESET') return '⇓';
   if (action.indexOf('fill_') === 0) return action.charAt(5).toUpperCase() + '↑';
   if (action.indexOf('empty_') === 0) return action.charAt(6).toUpperCase() + '↓';
-  if (action.indexOf('pour_') === 0) {
-    return action.charAt(5).toUpperCase() + '→' + action.charAt(7).toUpperCase();
-  }
+  if (action.indexOf('pour_') === 0) return action.charAt(5).toUpperCase() + '→' + action.charAt(7).toUpperCase();
   return action;
 }
 
 function genParticipantId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   return 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
 }
 
 /* ==================================================================
-   SVG-ИКОНКИ
+   SVG
    ================================================================== */
 function makeTapSVG(idSuffix) {
   var p = idSuffix || 'default';
   return '<svg viewBox="0 0 52 72" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">' +
     '<defs>' +
-      '<linearGradient id="tap-metal-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#adb5bd"/>' +
-        '<stop offset="50%" stop-color="#868e96"/>' +
-        '<stop offset="100%" stop-color="#495057"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="tap-metal-h-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#ced4da"/>' +
-        '<stop offset="50%" stop-color="#868e96"/>' +
-        '<stop offset="100%" stop-color="#495057"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="tap-drop-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#a5d8ff"/>' +
-        '<stop offset="100%" stop-color="#1c7ed6"/>' +
-      '</linearGradient>' +
+      '<linearGradient id="tap-metal-' + p + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#adb5bd"/><stop offset="50%" stop-color="#868e96"/><stop offset="100%" stop-color="#495057"/></linearGradient>' +
+      '<linearGradient id="tap-metal-h-' + p + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ced4da"/><stop offset="50%" stop-color="#868e96"/><stop offset="100%" stop-color="#495057"/></linearGradient>' +
+      '<linearGradient id="tap-drop-' + p + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5d8ff"/><stop offset="100%" stop-color="#1c7ed6"/></linearGradient>' +
     '</defs>' +
     '<rect x="0" y="20" width="8" height="24" rx="2" fill="#343a40"/>' +
     '<rect x="7" y="22" width="31" height="16" rx="4" fill="url(#tap-metal-h-' + p + ')"/>' +
@@ -424,74 +427,41 @@ var RESET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 var INFO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
 var POUR_SVG = '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><path d="M 4 10 L 4 32 Q 4 36 8 36 L 14 36 Q 18 36 18 32 L 18 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/><path d="M 5.5 22 L 5.5 31 Q 5.5 34.5 8 34.5 L 14 34.5 Q 16.5 34.5 16.5 31 L 16.5 22 Z" fill="#74c0fc" opacity="0.7"/><path d="M 26 10 L 26 32 Q 26 36 30 36 L 36 36 Q 40 36 40 32 L 40 10 Z" fill="none" stroke="#339af0" stroke-width="2" stroke-linejoin="round"/><path d="M 19 20 L 25 20 M 23 18 L 25 20 L 23 22" fill="none" stroke="#339af0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var DRAIN_SYMBOL_SVG = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M 16 5 L 16 14"/><path d="M 12 11 L 16 15 L 20 11"/><path d="M 5 19 Q 5 27 16 27 Q 27 27 27 19"/><path class="wave" d="M 8 22 Q 10 20.5 12 22 T 16 22 T 20 22 T 24 22" opacity="0.7"/></svg>';
+var CLOSE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 
 /* ==================================================================
-   CSV — сборка
+   CSV
    ================================================================== */
-function csvEscape(val) {
-  if (val === null || val === undefined) return '""';
-  var s = String(val);
-  return '"' + s.replace(/"/g, '""') + '"';
-}
+function csvEscape(val) { if (val === null || val === undefined) return '""'; var s = String(val); return '"' + s.replace(/"/g, '""') + '"'; }
 
 function findTrial(phase, originalId) {
-  for (var i = 0; i < EXP.data.trials.length; i++) {
-    var t = EXP.data.trials[i];
-    if (t.phase === phase && t.original_task_id === originalId) return t;
-  }
+  for (var i = 0; i < EXP.data.trials.length; i++) { var t = EXP.data.trials[i]; if (t.phase === phase && t.original_task_id === originalId) return t; }
   return null;
 }
 
 function findCriticalTrial() {
-  for (var i = 0; i < EXP.data.trials.length; i++) {
-    var t = EXP.data.trials[i];
-    if (t.task_type && t.task_type.indexOf('critical') === 0) return t;
-  }
+  for (var i = 0; i < EXP.data.trials.length; i++) { var t = EXP.data.trials[i]; if (t.task_type && t.task_type.indexOf('critical') === 0) return t; }
   return null;
 }
 
-function getPresentationOrderPract() {
-  return (EXP.practiceTasks || []).map(function(t) { return t.original_id; }).join(' ');
-}
-
-function getPresentationOrderSet() {
-  return (EXP.mainTasks || [])
-    .filter(function(t) { return t.type.indexOf('critical') !== 0; })
-    .map(function(t) { return t.original_id; })
-    .join(' ');
-}
+function getPresentationOrderPract() { return (EXP.practiceTasks || []).map(function(t) { return t.original_id; }).join(' '); }
+function getPresentationOrderSet() { return (EXP.mainTasks || []).filter(function(t) { return t.type.indexOf('critical') !== 0; }).map(function(t) { return t.original_id; }).join(' '); }
 
 function buildCSVRow() {
-  var d = EXP.data;
-  var demo = d.demographics || {};
-  var danek = d.danek || {};
-  var danekResp = danek.responses || {};
-
+  var d = EXP.data; var demo = d.demographics || {}; var danek = d.danek || {}; var danekResp = danek.responses || {};
   var row = {
-    participant_id: d.participant_id || '',
-    started_at: d.started_at || '',
-    finished_at: d.finished_at || '',
-    full_name: demo.full_name || '',
-    gender: demo.gender || '',
+    participant_id: d.participant_id || '', started_at: d.started_at || '', finished_at: d.finished_at || '',
+    full_name: demo.full_name || '', gender: demo.gender || '',
     age: demo.age !== undefined && demo.age !== null ? demo.age : '',
-    consent_accepted: demo.consent_accepted ? 'TRUE' : '',
-    consent_timestamp: demo.consent_timestamp || '',
+    consent_accepted: demo.consent_accepted ? 'TRUE' : '', consent_timestamp: demo.consent_timestamp || '',
     group: d.group !== null && d.group !== undefined ? d.group : '',
-    presentation_order_pract: getPresentationOrderPract(),
-    presentation_order_set: getPresentationOrderSet()
+    presentation_order_pract: getPresentationOrderPract(), presentation_order_set: getPresentationOrderSet()
   };
-
   var slots = [
-    { key: 'pract_1', phase: 'practice', id: 1 },
-    { key: 'pract_2', phase: 'practice', id: 2 },
-    { key: 'pract_3', phase: 'practice', id: 3 },
-    { key: 'set_1', phase: 'main', id: 1 },
-    { key: 'set_2', phase: 'main', id: 2 },
-    { key: 'set_3', phase: 'main', id: 3 },
-    { key: 'set_4', phase: 'main', id: 4 },
-    { key: 'set_5', phase: 'main', id: 5 }
+    { key: 'pract_1', phase: 'practice', id: 1 }, { key: 'pract_2', phase: 'practice', id: 2 }, { key: 'pract_3', phase: 'practice', id: 3 },
+    { key: 'set_1', phase: 'main', id: 1 }, { key: 'set_2', phase: 'main', id: 2 }, { key: 'set_3', phase: 'main', id: 3 },
+    { key: 'set_4', phase: 'main', id: 4 }, { key: 'set_5', phase: 'main', id: 5 }
   ];
-
   slots.forEach(function(s) {
     var t = findTrial(s.phase, s.id);
     row['solution_time_' + s.key] = (t && t.time_to_solve_ms !== null && t.time_to_solve_ms !== undefined) ? t.time_to_solve_ms : '';
@@ -500,21 +470,14 @@ function buildCSVRow() {
     row['steps_' + s.key] = t && t.steps !== undefined ? t.steps : '';
     row['solved_' + s.key] = t ? (t.solved ? 'TRUE' : 'FALSE') : '';
   });
-
   var ct = findCriticalTrial();
   row['solution_time_critical'] = (ct && ct.time_to_solve_ms !== null && ct.time_to_solve_ms !== undefined) ? ct.time_to_solve_ms : '';
   row['total_time_critical'] = ct && ct.total_time_ms !== undefined ? ct.total_time_ms : '';
   row['solution_path_critical'] = ct && ct.solution_path ? ct.solution_path : '';
   row['steps_critical'] = ct && ct.steps !== undefined ? ct.steps : '';
   row['solved_critical'] = ct ? (ct.solved ? 'TRUE' : 'FALSE') : '';
-
   row['danek_presentation_order'] = (danek.presentation_order || '').replace(/ -> /g, ' ');
-
-  for (var q = 1; q <= 7; q++) {
-    var qid = 'q' + q;
-    row['danek_' + qid] = (danekResp[qid] !== undefined && danekResp[qid] !== null) ? danekResp[qid] : '';
-  }
-
+  for (var q = 1; q <= 7; q++) { var qid = 'q' + q; row['danek_' + qid] = (danekResp[qid] !== undefined && danekResp[qid] !== null) ? danekResp[qid] : ''; }
   return row;
 }
 
@@ -526,33 +489,19 @@ function buildCSV() {
 }
 
 function utf8ToBase64(str) {
-  try {
-    var bytes = new TextEncoder().encode(str);
-    var bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  } catch(e) {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
+  try { var bytes = new TextEncoder().encode(str); var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin); }
+  catch(e) { return btoa(unescape(encodeURIComponent(str))); }
 }
 
-function makeCSVFilename() {
-  var ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  return 'data_' + ts + '.csv';
-}
+function makeCSVFilename() { var ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'); return 'data_' + ts + '.csv'; }
 
 /* ==================================================================
-   ИНИЦИАЛИЗАЦИЯ И ОТЛАДКА
+   ИНИЦИАЛИЗАЦИЯ
    ================================================================== */
 function init() {
   var savedState = loadState();
   var savedData = loadData();
-
-  if (savedState && savedData) {
-    renderResume(savedState, savedData);
-    return;
-  }
-
+  if (savedState && savedData) { renderResume(savedState, savedData); return; }
   var params = new URLSearchParams(location.search);
   var forced = parseInt(params.get('g'), 10);
   var groups = [1, 2, 3];
@@ -565,7 +514,6 @@ function init() {
   EXP.mainTasks = shuffle(pool.training).concat([pool.critical]);
   save();
   renderWelcome();
-
   if (DEBUG) {
     document.body.appendChild(el('button', { id: 'debug-prev-btn', onclick: debugPrev }, '⏮ Назад (тест)'));
     document.body.appendChild(el('button', { id: 'debug-next-btn', onclick: debugNext }, 'Дальше (тест) ⏭'));
@@ -578,50 +526,25 @@ function renderResume(savedState, savedData) {
   EXP.mainTasks = savedState.mainTasks || [];
   EXP.scaleOrder = savedState.scaleOrder || null;
   EXP.debugState = savedState.debugState;
-
-  if (savedState.debugState.type === 'debriefing') {
-    EXP.data = savedData;
-    EXP.finished = true;
-    renderDebriefing();
-    return;
-  }
-
+  if (savedState.debugState.type === 'debriefing') { EXP.data = savedData; EXP.finished = true; renderDebriefing(); return; }
   var card = el('div', { class: 'card center', style: 'margin:20px auto; max-width:500px;' });
   card.appendChild(el('h2', { style: 'font-size:1.4em;' }, 'Эксперимент уже начат'));
-  card.appendChild(el('p', { style: 'color:#495057; line-height:1.5; margin-bottom:20px;' },
-    'Похоже, вы уже начали эксперимент ранее. Все ваши ответы сохранены — можно продолжить с того же места.'));
-  card.appendChild(el('button', {
-    class: 'btn btn-green',
-    style: 'min-width:220px;',
-    onclick: resumeFromState
-  }, 'Продолжить'));
+  card.appendChild(el('p', { style: 'color:#495057; line-height:1.5; margin-bottom:20px;' }, 'Похоже, вы уже начали эксперимент ранее. Все ваши ответы сохранены — можно продолжить с того же места.'));
+  card.appendChild(el('button', { class: 'btn btn-green', style: 'min-width:220px;', onclick: resumeFromState }, 'Продолжить'));
   show(card);
 }
 
 function resumeFromState() {
-  var savedState = loadState();
-  var savedData = loadData();
+  var savedState = loadState(); var savedData = loadData();
   if (!savedState || !savedData) { clearAllStorage(); location.reload(); return; }
-
-  EXP.group = savedState.group;
-  EXP.practiceTasks = savedState.practiceTasks;
-  EXP.mainTasks = savedState.mainTasks;
-  EXP.scaleOrder = savedState.scaleOrder || null;
-  EXP.data = savedData;
-
+  EXP.group = savedState.group; EXP.practiceTasks = savedState.practiceTasks; EXP.mainTasks = savedState.mainTasks;
+  EXP.scaleOrder = savedState.scaleOrder || null; EXP.data = savedData;
   var s = savedState.debugState;
-
   if (s.type === 'practice' || s.type === 'main') {
     var arr = s.type === 'practice' ? EXP.practiceTasks : EXP.mainTasks;
     var task = arr[s.index];
-    if (task) {
-      EXP.data.trials = EXP.data.trials.filter(function(t) {
-        return !(t.phase === s.type && t.original_task_id === task.original_id);
-      });
-      save();
-    }
+    if (task) { EXP.data.trials = EXP.data.trials.filter(function(t) { return !(t.phase === s.type && t.original_task_id === task.original_id); }); save(); }
   }
-
   if (s.type === 'welcome') renderWelcome();
   else if (s.type === 'demographics') renderDemographics();
   else if (s.type === 'instruction') renderInstruction();
@@ -632,7 +555,6 @@ function resumeFromState() {
   else if (s.type === 'danek') renderDanekScales();
   else if (s.type === 'debriefing') renderDebriefing();
   else { clearAllStorage(); location.reload(); }
-
   if (DEBUG && !document.getElementById('debug-prev-btn')) {
     document.body.appendChild(el('button', { id: 'debug-prev-btn', onclick: debugPrev }, '⏮ Назад (тест)'));
     document.body.appendChild(el('button', { id: 'debug-next-btn', onclick: debugNext }, 'Дальше (тест) ⏭'));
@@ -644,14 +566,11 @@ function debugPrev() {
   if (s.type === 'welcome') alert('Это самое начало эксперимента!');
   else if (s.type === 'demographics') renderWelcome();
   else if (s.type === 'instruction') renderDemographics();
-  else if (s.type === 'practice') {
-    if (s.index === 0) renderInstruction();
-    else renderTrial('practice', s.index - 1);
-  } else if (s.type === 'mainStart') renderTrial('practice', EXP.practiceTasks.length - 1);
-  else if (s.type === 'main') {
-    if (s.index === 0) renderMainStart();
-    else renderTrial('main', s.index - 1);
-  } else if (s.type === 'insight') renderTrial('main', EXP.mainTasks.length - 1);
+  else if (s.type === 'tutorial') renderInstruction();
+  else if (s.type === 'practice') { if (s.index === 0) renderInstruction(); else renderTrial('practice', s.index - 1); }
+  else if (s.type === 'mainStart') renderTrial('practice', EXP.practiceTasks.length - 1);
+  else if (s.type === 'main') { if (s.index === 0) renderMainStart(); else renderTrial('main', s.index - 1); }
+  else if (s.type === 'insight') renderTrial('main', EXP.mainTasks.length - 1);
   else if (s.type === 'danek') renderInsightDef();
   else if (s.type === 'debriefing') renderDanekScales();
 }
@@ -660,16 +579,11 @@ function debugNext() {
   var s = EXP.debugState;
   if (s.type === 'welcome') renderDemographics();
   else if (s.type === 'demographics') renderInstruction();
-  else if (s.type === 'instruction') renderTrial('practice', 0);
-  else if (s.type === 'practice') {
-    if (s.index < EXP.practiceTasks.length - 1) renderTrial('practice', s.index + 1);
-    else renderMainStart();
-  }
+  else if (s.type === 'instruction') renderTutorial();
+  else if (s.type === 'tutorial') { if (TUT.active) tutorialNextStep(); else renderTrial('practice', 0); }
+  else if (s.type === 'practice') { if (s.index < EXP.practiceTasks.length - 1) renderTrial('practice', s.index + 1); else renderMainStart(); }
   else if (s.type === 'mainStart') renderTrial('main', 0);
-  else if (s.type === 'main') {
-    if (s.index < EXP.mainTasks.length - 1) renderTrial('main', s.index + 1);
-    else renderInsightDef();
-  }
+  else if (s.type === 'main') { if (s.index < EXP.mainTasks.length - 1) renderTrial('main', s.index + 1); else renderInsightDef(); }
   else if (s.type === 'insight') renderDanekScales();
   else if (s.type === 'danek') renderDebriefing();
   else if (s.type === 'debriefing') alert('Это конец эксперимента!');
@@ -688,14 +602,8 @@ function renderWelcome() {
     el('button', { class: 'btn', onclick: go, style: 'min-width:180px;' }, 'Начать'),
     el('div', { class: 'balance-text', style: 'font-style:italic; font-size:0.9em; color:#868e96; margin-top:12px;' }, 'или нажмите Пробел'));
   show(card);
-
-  function go() {
-    document.removeEventListener('keydown', onKey);
-    renderDemographics();
-  }
-  function onKey(e) {
-    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); go(); }
-  }
+  function go() { document.removeEventListener('keydown', onKey); renderDemographics(); }
+  function onKey(e) { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); go(); } }
   document.addEventListener('keydown', onKey);
 }
 
@@ -715,14 +623,10 @@ function showConsentModal() {
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
   var modal = el('div', { class: 'modal-content' });
-  modal.innerHTML = '<button class="modal-close" aria-label="Закрыть">×</button>' + getConsentTextHTML();
+  modal.innerHTML = '<button class="modal-close" aria-label="Закрыть">' + CLOSE_SVG + '</button>' + getConsentTextHTML();
   modal.querySelector('.modal-close').addEventListener('click', close);
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
-  function close() {
-    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    document.removeEventListener('keydown', onEsc);
-  }
+  overlay.appendChild(modal); document.body.appendChild(overlay);
+  function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener('keydown', onEsc); }
   function onEsc(e) { if (e.key === 'Escape') close(); }
   document.addEventListener('keydown', onEsc);
 }
@@ -735,34 +639,24 @@ function renderDemographics() {
   var genderErr = el('div', { class: 'field-error' });
   var ageErr = el('div', { class: 'field-error' });
   var consentErr = el('div', { class: 'field-error' });
-
   var gM = el('input', { type: 'radio', name: 'gender', value: 'M' });
   var gF = el('input', { type: 'radio', name: 'gender', value: 'F' });
   var gX = el('input', { type: 'radio', name: 'gender', value: 'X' });
-
   var consentCb = el('input', { type: 'checkbox' });
   var consentLink = el('a', { class: 'consent-link', href: '#', onclick: function(e) { e.preventDefault(); showConsentModal(); } }, 'согласием на обработку персональных данных');
   var consentLabel = el('label', { class: 'consent-label' }, consentCb, el('span', null, 'Я ознакомлен(а) и согласен(на) с ', consentLink, ' ', el('span', { class: 'req' }, '*')));
   var consentGroup = el('div', { class: 'consent-group' }, consentLabel, consentErr);
-
   nameInput.addEventListener('input', function() { clearErr(nameInput, nameErr); });
   ageInput.addEventListener('input', function() { clearErr(ageInput, ageErr); });
   [gM, gF, gX].forEach(function(r) { r.addEventListener('change', function() { genderErr.classList.remove('visible'); genderErr.textContent = ''; }); });
-  consentCb.addEventListener('change', function() {
-    if (consentCb.checked) { consentGroup.classList.remove('input-error'); consentErr.classList.remove('visible'); consentErr.textContent = ''; }
-  });
+  consentCb.addEventListener('change', function() { if (consentCb.checked) { consentGroup.classList.remove('input-error'); consentErr.classList.remove('visible'); consentErr.textContent = ''; } });
 
   var card = el('div', { class: 'card', style: 'max-width:500px; margin:20px auto;' },
     el('h2', null, 'Анкета участника'),
     el('p', { style: 'color:#6c757d; border-bottom:2px solid #e9ecef; padding-bottom:8px; font-size:0.9em; margin-bottom:12px;' }, 'Пожалуйста, заполните краткую информацию.'),
     el('div', { class: 'form-group' }, el('label', null, 'Фамилия и Имя ', el('span', { class: 'req' }, '*')), nameInput, nameErr),
-    el('div', { class: 'form-group' },
-      el('label', null, 'Пол ', el('span', { class: 'req' }, '*')),
-      el('div', { class: 'gender-row' },
-        el('label', null, gM, ' Мужской'),
-        el('label', null, gF, ' Женский'),
-        el('label', null, gX, ' Предпочитаю не указывать')),
-      genderErr),
+    el('div', { class: 'form-group' }, el('label', null, 'Пол ', el('span', { class: 'req' }, '*')),
+      el('div', { class: 'gender-row' }, el('label', null, gM, ' Мужской'), el('label', null, gF, ' Женский'), el('label', null, gX, ' Предпочитаю не указывать')), genderErr),
     el('div', { class: 'form-group' }, el('label', null, 'Возраст (полных лет) ', el('span', { class: 'req' }, '*')), ageInput, ageErr),
     consentGroup,
     el('button', { class: 'btn', style: 'width:100%; margin-top:16px;', onclick: submit }, 'Продолжить'));
@@ -770,29 +664,22 @@ function renderDemographics() {
 
   function clearErr(input, err) { input.classList.remove('input-error'); err.classList.remove('visible'); err.textContent = ''; }
   function setErr(input, err, msg) { if (input) input.classList.add('input-error'); err.textContent = msg; err.classList.add('visible'); }
-
   function submit() {
     var name = nameInput.value.trim();
     var words = name.split(/\s+/).filter(function(w) { return w.length > 0; });
     var genderEl = document.querySelector('input[name="gender"]:checked');
     var age = parseInt(ageInput.value, 10);
     var hasErrors = false;
-
-    clearErr(nameInput, nameErr);
-    clearErr(ageInput, ageErr);
+    clearErr(nameInput, nameErr); clearErr(ageInput, ageErr);
     genderErr.classList.remove('visible'); genderErr.textContent = '';
     consentGroup.classList.remove('input-error'); consentErr.classList.remove('visible'); consentErr.textContent = '';
-
     if (!name) { setErr(nameInput, nameErr, 'Пожалуйста, укажите имя и фамилию'); hasErrors = true; }
     else if (!/^[А-Яа-яЁё\s-]+$/.test(name)) { setErr(nameInput, nameErr, 'Пожалуйста, используйте русские буквы'); hasErrors = true; }
     else if (words.length !== 2) { setErr(nameInput, nameErr, 'Введите ровно два слова — имя и фамилию'); hasErrors = true; }
-
     if (!genderEl) { genderErr.textContent = 'Пожалуйста, выберите пол'; genderErr.classList.add('visible'); hasErrors = true; }
     if (!age || age < 14 || age > 99) { setErr(ageInput, ageErr, 'Укажите возраст от 14 до 99 лет'); hasErrors = true; }
     if (!consentCb.checked) { consentGroup.classList.add('input-error'); consentErr.textContent = 'Необходимо согласие на обработку персональных данных'; consentErr.classList.add('visible'); hasErrors = true; }
-
     if (hasErrors) return;
-
     EXP.data.demographics = { full_name: name, gender: genderEl.value, age: age, consent_accepted: true, consent_timestamp: new Date().toISOString() };
     save();
     renderInstruction();
@@ -801,53 +688,58 @@ function renderDemographics() {
 
 function renderInstruction() {
   EXP.debugState = { type: 'instruction' };
-  var card = el('div', { class: 'card', style: 'margin:20px auto;' },
+  var card = el('div', { class: 'card', style: 'margin:20px auto; max-width:600px;' },
     el('h2', null, 'Как решать задачи'),
-    el('p', { html: 'Перед вами будут <strong>три пустых сосуда</strong> разной вместимости <span style="white-space:nowrap;">(A, B и C)</span>. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
-    el('div', { class: 'rules-grid' },
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: makeTapSVG('instr') }), el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: POUR_SVG }), el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }), el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: RESET_SVG }), el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
-    ),
-    el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin:16px 0 12px 0; font-size:0.95em; border-radius:0 8px 8px 0;' },
-      el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Дополнительно:'),
-      el('ul', { style: 'margin:0; padding-left:16px;' },
-        el('li', null, 'Запас воды не ограничен.'),
-        el('li', null, 'Каждое действие — только с одним сосудом.'),
-        el('li', null, 'Если запутались — нажмите ↺ в шапке задачи.'))),
-    el('div', { class: 'center', style: 'margin-top:16px;' },
-      el('button', { class: 'btn', onclick: function() { renderTrial('practice', 0); } }, 'Перейти к тренировке')));
+    el('p', { style: 'font-size:1.05em; line-height:1.55; margin-bottom:16px;' },
+      'Сейчас вы пройдете короткое обучение с подсказками, чтобы освоить управление. Важно перед началом:'),
+    el('ul', { style: 'margin:0 0 20px 0; padding-left:20px; line-height:1.6; font-size:0.95em;' },
+      el('li', { style: 'margin-bottom:10px;' }, el('strong', null, 'Всё исследование займет около 30 минут'), ' — пожалуйста, проходите его целиком, без длинных пауз.'),
+      el('li', null, el('strong', null, 'Во время работы нельзя перезагружать или закрывать вкладку браузера'), ', иначе ваши ответы будут потеряны.')),
+    el('div', { class: 'center', style: 'margin-top:20px;' },
+      el('button', { class: 'btn', onclick: function() { renderTutorial(); } }, 'Начать обучение')));
   show(card);
 }
 
 function showInstructionsModal() {
   if (document.querySelector('.modal-overlay')) return;
+  var isTutorialStep10 = TUT.active && TUT.step === 9;
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
+
   var modal = el('div', { class: 'modal-content' },
-    el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
+    el('button', { class: 'modal-close', 'aria-label': 'Закрыть', html: CLOSE_SVG, onclick: function() { close(); } }),
     el('h3', { style: 'margin-top:0;' }, 'Как решать задачи'),
-    el('p', { html: 'Перед вами <strong>три пустых сосуда</strong> разной вместимости. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из сосудов</strong>.' }),
+    el('p', { html: 'Перед вами <strong>три пустых кувшина</strong> разной вместимости <span style="white-space:nowrap;">(A, B и C)</span>. Ваша цель — отмерить заданное количество воды так, чтобы оно оказалось <strong>в одном из кувшинов</strong>.' }),
     el('div', { class: 'rules-grid', style: 'margin-top:10px;' },
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: makeTapSVG('modal') }), el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над сосудом.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: POUR_SVG }), el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите сосуд на другой сосуд.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }), el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под сосудом.' })),
-      el('div', { class: 'rule-item' }, el('div', { class: 'rule-icon', html: RESET_SVG }), el('div', { class: 'rule-text', html: '<strong>Сбросить</strong> — иконка ↺ в шапке задачи.' }))
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: makeTapSVG('modal') }),
+        el('div', { class: 'rule-text', html: '<strong>Наполнить</strong> — нажмите на кран над кувшином.' })),
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: POUR_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Перелить</strong> — перетащите один кувшин на другой.' })),
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: DRAIN_SYMBOL_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Вылить</strong> — нажмите на кнопку слива под кувшином.' })),
+      el('div', { class: 'rule-item' },
+        el('div', { class: 'rule-icon', html: RESET_SVG }),
+        el('div', { class: 'rule-text', html: '<strong>Начать заново</strong> — иконка ↺ в верхней панели.' }))
     ),
     el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:10px 14px; margin-top:16px; font-size:0.92em; border-radius:0 8px 8px 0;' },
-      el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Важно:'),
+      el('div', { style: 'font-weight:bold; color:#1864ab; margin-bottom:4px;' }, 'Важно помнить:'),
       el('ul', { style: 'margin:0; padding-left:16px;' },
         el('li', null, 'Запас воды не ограничен.'),
-        el('li', null, 'Каждое действие — только с одним сосудом.'),
-        el('li', null, 'Цель достигнута, когда в любом сосуде ровно нужный объём.'),
-        el('li', null, 'Кнопка «Готово» активируется только после этого.')))
+        el('li', null, 'Если запутались — нажмите ↺ в шапке задачи.')))
   );
+
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
+
   function close() {
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.removeEventListener('keydown', onEsc);
+    if (isTutorialStep10) {
+      setTimeout(function() { if (TUT.active && TUT.step === 9) tutorialNextStep(); }, 100);
+    }
   }
   function onEsc(e) { if (e.key === 'Escape') close(); }
   document.addEventListener('keydown', onEsc);
@@ -858,29 +750,122 @@ function showInsightModal() {
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
   var modal = el('div', { class: 'modal-content' },
-    el('button', { class: 'modal-close', onclick: function() { close(); }, 'aria-label': 'Закрыть' }, '×'),
+    el('button', { class: 'modal-close', 'aria-label': 'Закрыть', html: CLOSE_SVG, onclick: function() { close(); } }),
     el('h3', { style: 'margin-top:0;' }, 'Что такое инсайт?'),
     el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin-top:12px; line-height:1.5; font-size:0.95em;' },
       el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML }))
   );
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
-  function close() {
-    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    document.removeEventListener('keydown', onEsc);
-  }
+  overlay.appendChild(modal); document.body.appendChild(overlay);
+  function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener('keydown', onEsc); }
   function onEsc(e) { if (e.key === 'Escape') close(); }
   document.addEventListener('keydown', onEsc);
+}
+
+/* ==================================================================
+   TUTORIAL LOGIC
+   ================================================================== */
+function renderTutorial() {
+  TUT.active = true;
+  TUT.step = 0;
+  TUT.refs = null;
+  renderTrial('tutorial', 0);
+}
+
+function tutCanDo(action) {
+  var step = TUTORIAL_STEPS[TUT.step];
+  if (!step || step.type !== 'action') return false;
+  if (!step.expect) return false;
+  if (typeof step.expect === 'string') return step.expect === action;
+  if (Array.isArray(step.expect)) return step.expect.indexOf(action) >= 0;
+  return false;
+}
+
+function tutCanDragFrom(jar) {
+  var step = TUTORIAL_STEPS[TUT.step];
+  if (!step || step.type !== 'action') return false;
+  if (typeof step.expect !== 'string') return false;
+  return step.expect.indexOf('pour_' + jar + '_') === 0;
+}
+
+function tutOnSuccess() { tutorialNextStep(); }
+
+function cleanupTutorialUI() {
+  if (TUT.tooltip && TUT.tooltip.parentNode) TUT.tooltip.parentNode.removeChild(TUT.tooltip);
+  TUT.tooltip = null;
+  if (TUT.refs) {
+    Object.keys(TUT.refs.targets).forEach(function(k) {
+      var n = TUT.refs.targets[k];
+      if (n && n.classList) n.classList.remove('tutorial-target');
+    });
+  }
+}
+
+function updateTutorialLocks() {
+  if (!TUT.refs) return;
+  var step = TUTORIAL_STEPS[TUT.step];
+  if (!step) return;
+  var ts = step.targets || [];
+  TUT.refs.targets.resetBtn.disabled = ts.indexOf('resetBtn') < 0;
+  TUT.refs.targets.infoBtn.disabled = ts.indexOf('infoBtn') < 0;
+  TUT.refs.targets.doneBtn.disabled = ts.indexOf('doneBtn') < 0;
+}
+
+function showTutorialStep() {
+  cleanupTutorialUI();
+  var step = TUTORIAL_STEPS[TUT.step];
+  if (!step) { finishTutorial(); return; }
+
+  if (!TUT.overlay) {
+    TUT.overlay = el('div', { class: 'tutorial-overlay' });
+    document.body.appendChild(TUT.overlay);
+  }
+
+  (step.targets || []).forEach(function(id) {
+    var t = TUT.refs.targets[id];
+    if (t && t.classList) t.classList.add('tutorial-target');
+  });
+
+  var tooltip = el('div', { class: 'tutorial-tooltip' });
+  tooltip.appendChild(el('div', { class: 'tutorial-tooltip-text' }, step.text));
+  if (step.type === 'info' && step.button) {
+    var btn = el('button', { class: 'btn' }, step.button);
+    btn.addEventListener('click', function() { tutorialNextStep(); });
+    tooltip.appendChild(btn);
+  }
+  document.body.appendChild(tooltip);
+  TUT.tooltip = tooltip;
+
+  updateTutorialLocks();
+}
+
+function tutorialNextStep() {
+  TUT.step++;
+  if (TUT.step >= TUTORIAL_STEPS.length) {
+    finishTutorial();
+  } else {
+    showTutorialStep();
+  }
+}
+
+function finishTutorial() {
+  cleanupTutorialUI();
+  if (TUT.overlay && TUT.overlay.parentNode) TUT.overlay.parentNode.removeChild(TUT.overlay);
+  TUT.overlay = null;
+  TUT.active = false;
+  TUT.step = 0;
+  TUT.refs = null;
+  renderTrial('practice', 0);
 }
 
 /* ==================================================================
    ЯДРО ЭКСПЕРИМЕНТА
    ================================================================== */
 function renderTrial(phase, index) {
-  EXP.debugState = { type: phase === 'practice' ? 'practice' : 'main', index: index };
-  var isPractice = phase === 'practice';
-  var pool = isPractice ? EXP.practiceTasks : EXP.mainTasks;
-  var task = pool[index];
+  var isTutorial = phase === 'tutorial';
+  EXP.debugState = { type: isTutorial ? 'tutorial' : (phase === 'practice' ? 'practice' : 'main'), index: index };
+  var isPractice = phase === 'practice' || isTutorial;
+  var pool = isTutorial ? [] : (isPractice ? EXP.practiceTasks : EXP.mainTasks);
+  var task = isTutorial ? TUTORIAL_TASK : pool[index];
   if (!task) { if (phase === 'main') renderInsightDef(); return; }
 
   var cap = { a: task.a, b: task.b, c: task.c };
@@ -891,23 +876,15 @@ function renderTrial(phase, index) {
   var maxPx = 130;
   var dragging = null;
 
-  function isLocked() {
-    return cur.a === task.target || cur.b === task.target || cur.c === task.target;
-  }
+  function isLocked() { return cur.a === task.target || cur.b === task.target || cur.c === task.target; }
 
-  var titleText = isPractice ? 'Тренировка' : 'Задача';
+  var titleText = isTutorial ? 'Обучение' : (isPractice ? 'Тренировка' : 'Задача');
 
   var resetBtn = el('button', { class: 'btn-icon', title: 'Сбросить все сосуды', html: RESET_SVG, onclick: reset });
   var infoBtn = el('button', { class: 'btn-icon', title: 'Инструкция', html: INFO_SVG, onclick: showInstructionsModal });
   var headerInfo = el('div', { class: 'header-info' },
-    el('div', { class: 'header-top' },
-      el('h3', null, titleText),
-      el('div', { style: 'display:flex; gap:6px;' }, infoBtn, resetBtn)),
-    el('div', { class: 'target-badge' },
-      el('strong', null, 'Цель:'), ' отмерьте ровно ',
-      el('strong', { style: 'color:#e03131;' }, String(task.target)),
-      ' л в любом сосуде'));
-
+    el('div', { class: 'header-top' }, el('h3', null, titleText), el('div', { style: 'display:flex; gap:6px;' }, infoBtn, resetBtn)),
+    el('div', { class: 'target-badge' }, el('strong', null, 'Цель:'), ' отмерьте ровно ', el('strong', { style: 'color:#e03131;' }, String(task.target)), ' л в любом сосуде'));
   var statusBanner = el('div', { class: 'status-banner' });
 
   var taskLayout = el('div', { class: 'task-layout' });
@@ -922,18 +899,15 @@ function renderTrial(phase, index) {
     var glass = el('div', { class: 'jar-glass', style: 'height:' + h + 'px;', draggable: 'false' }, waterFill, labelEl);
     var caption = el('div', { class: 'jar-caption' }, 'Сосуд ' + jar.toUpperCase());
     var drainBtn = el('button', { class: 'jar-drain', title: 'Вылить сосуд ' + jar.toUpperCase(), html: DRAIN_SYMBOL_SVG });
-
     var wrapper = el('div', { class: 'jar-wrapper' }, tapBtn, glass, caption, drainBtn);
     jarsStage.appendChild(wrapper);
     jarRefs[jar] = { water: waterFill, label: labelEl, glass: glass, tap: tapBtn, drain: drainBtn };
-
     tapBtn.addEventListener('click', function() { fill(jar); });
     drainBtn.addEventListener('click', function() { empty(jar); });
     attachDrag(glass, jar);
   });
 
   taskLayout.appendChild(jarsStage);
-
   var skipBtn = el('button', { class: 'btn btn-gray', style: 'display:none;', onclick: onSkip }, 'Пропустить задачу');
   var doneBtn = el('button', { class: 'btn btn-green', disabled: 'disabled', onclick: checkDone }, 'Готово');
   taskLayout.appendChild(el('div', { class: 'footer-controls' }, skipBtn, doneBtn));
@@ -941,6 +915,18 @@ function renderTrial(phase, index) {
   var container = el('div', null, headerInfo, statusBanner, taskLayout);
   show(container);
   updateUI();
+
+  if (isTutorial) {
+    TUT.refs = { targets: {
+      header: headerInfo,
+      tapA: jarRefs.a.tap, tapB: jarRefs.b.tap, tapC: jarRefs.c.tap,
+      drainA: jarRefs.a.drain, drainB: jarRefs.b.drain, drainC: jarRefs.c.drain,
+      glassA: jarRefs.a.glass, glassB: jarRefs.b.glass, glassC: jarRefs.c.glass,
+      resetBtn: resetBtn, infoBtn: infoBtn, doneBtn: doneBtn
+    }};
+    showTutorialStep();
+    return;
+  }
 
   var skipTimer = setTimeout(function() {
     if (st.submitting) return;
@@ -950,50 +936,29 @@ function renderTrial(phase, index) {
 
   function attachDrag(glass, jar) {
     glass.addEventListener('pointerdown', function(e) {
+      if (isTutorial && !tutCanDragFrom(jar)) return;
       if (isLocked() || st.submitting || st.animating || cur[jar] === 0) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
       var rect = glass.getBoundingClientRect();
-      dragging = {
-        jar: jar, startX: e.clientX, startY: e.clientY,
-        offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top,
-        w: rect.width, h: rect.height,
-        started: false, ghost: null, pointerId: e.pointerId
-      };
+      dragging = { jar: jar, startX: e.clientX, startY: e.clientY, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, w: rect.width, h: rect.height, started: false, ghost: null, pointerId: e.pointerId };
       try { glass.setPointerCapture(e.pointerId); } catch(err) {}
     });
-
     glass.addEventListener('pointermove', function(e) {
       if (!dragging || dragging.jar !== jar) return;
       e.preventDefault();
       var dx = e.clientX - dragging.startX, dy = e.clientY - dragging.startY;
       if (!dragging.started && Math.sqrt(dx * dx + dy * dy) > 5) startDragVisual();
-      if (dragging.started) {
-        moveGhost(e.clientX, e.clientY);
-        updateDropTargets();
-      }
+      if (dragging.started) { moveGhost(e.clientX, e.clientY); updateDropTargets(); }
     });
-
     glass.addEventListener('pointerup', function(e) {
       if (!dragging || dragging.jar !== jar) return;
       try { glass.releasePointerCapture(e.pointerId); } catch(err) {}
-      if (dragging.started) {
-        var fromJar = dragging.jar;
-        var ghostRect = getGhostRect();
-        endDragVisual();
-        dragging = null;
-        performDrop(fromJar, ghostRect);
-      } else {
-        dragging = null;
-      }
+      if (dragging.started) { var fromJar = dragging.jar; var ghostRect = getGhostRect(); endDragVisual(); dragging = null; performDrop(fromJar, ghostRect); }
+      else { dragging = null; }
     });
-
     glass.addEventListener('pointercancel', function() {
-      if (dragging && dragging.jar === jar) {
-        try { glass.releasePointerCapture(dragging.pointerId); } catch(err) {}
-        endDragVisual();
-        dragging = null;
-      }
+      if (dragging && dragging.jar === jar) { try { glass.releasePointerCapture(dragging.pointerId); } catch(err) {} endDragVisual(); dragging = null; }
     });
   }
 
@@ -1001,19 +966,11 @@ function renderTrial(phase, index) {
     dragging.started = true;
     document.body.classList.add('dragging-active');
     var fillRatio = cur[dragging.jar] / cap[dragging.jar];
-    var g = el('div', {
-      class: 'drag-ghost',
-      style: 'width:' + dragging.w + 'px; height:' + dragging.h + 'px; ' +
-        'left:' + (dragging.startX - dragging.offsetX) + 'px; ' +
-        'top:' + (dragging.startY - dragging.offsetY) + 'px; ' +
-        'background:rgba(116,192,252,' + (0.4 + fillRatio * 0.4) + ');'
-    });
+    var g = el('div', { class: 'drag-ghost', style: 'width:' + dragging.w + 'px; height:' + dragging.h + 'px; left:' + (dragging.startX - dragging.offsetX) + 'px; top:' + (dragging.startY - dragging.offsetY) + 'px; background:rgba(116,192,252,' + (0.4 + fillRatio * 0.4) + ');' });
     document.body.appendChild(g);
     dragging.ghost = g;
     jarRefs[dragging.jar].glass.classList.add('dragging');
-    ['a', 'b', 'c'].forEach(function(j) {
-      if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target');
-    });
+    ['a', 'b', 'c'].forEach(function(j) { if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target'); });
     document.body.style.cursor = 'grabbing';
   }
 
@@ -1024,16 +981,11 @@ function renderTrial(phase, index) {
   }
 
   function getGhostRect() {
-    if (dragging && dragging.ghost && dragging.ghost.parentNode) {
-      return dragging.ghost.getBoundingClientRect();
-    }
+    if (dragging && dragging.ghost && dragging.ghost.parentNode) return dragging.ghost.getBoundingClientRect();
     return null;
   }
 
-  function rectsOverlap(r1, r2) {
-    return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
-  }
-
+  function rectsOverlap(r1, r2) { return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom); }
   function overlapArea(r1, r2) {
     var xOverlap = Math.max(0, Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left));
     var yOverlap = Math.max(0, Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top));
@@ -1042,54 +994,35 @@ function renderTrial(phase, index) {
 
   function pickDropTarget(fromJar, ghostRect) {
     if (!ghostRect) return null;
-    var ghostCx = (ghostRect.left + ghostRect.right) / 2;
-    var ghostCy = (ghostRect.top + ghostRect.bottom) / 2;
-
+    var gcx = (ghostRect.left + ghostRect.right) / 2, gcy = (ghostRect.top + ghostRect.bottom) / 2;
     var candidates = [];
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === fromJar) return;
       if (cur[j] >= cap[j]) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
       if (!rectsOverlap(ghostRect, r)) return;
-      var area = overlapArea(ghostRect, r);
-      var cx = (r.left + r.right) / 2;
-      var cy = (r.top + r.bottom) / 2;
-      var dx = ghostCx - cx;
-      var dy = ghostCy - cy;
-      candidates.push({ jar: j, area: area, dist: Math.sqrt(dx * dx + dy * dy) });
+      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      var dx = gcx - cx, dy = gcy - cy;
+      candidates.push({ jar: j, area: overlapArea(ghostRect, r), dist: Math.sqrt(dx * dx + dy * dy) });
     });
-
     if (candidates.length === 0) return null;
-
-    candidates.sort(function(x, y) {
-      if (y.area !== x.area) return y.area - x.area;
-      return x.dist - y.dist;
-    });
-
+    candidates.sort(function(x, y) { if (y.area !== x.area) return y.area - x.area; return x.dist - y.dist; });
     return candidates[0].jar;
   }
 
   function updateDropTargets() {
-    var ghostRect = getGhostRect();
-    var winner = ghostRect ? pickDropTarget(dragging.jar, ghostRect) : null;
+    var gr = getGhostRect();
+    var winner = gr ? pickDropTarget(dragging.jar, gr) : null;
     ['a', 'b', 'c'].forEach(function(j) {
-      if (j === dragging.jar) {
-        jarRefs[j].glass.classList.remove('drop-hover');
-        return;
-      }
+      if (j === dragging.jar) { jarRefs[j].glass.classList.remove('drop-hover'); return; }
       jarRefs[j].glass.classList.toggle('drop-hover', j === winner);
     });
   }
 
   function endDragVisual() {
     document.body.classList.remove('dragging-active');
-    if (dragging && dragging.ghost && dragging.ghost.parentNode) {
-      dragging.ghost.parentNode.removeChild(dragging.ghost);
-      dragging.ghost = null;
-    }
-    ['a', 'b', 'c'].forEach(function(j) {
-      jarRefs[j].glass.classList.remove('dragging', 'drop-target', 'drop-hover');
-    });
+    if (dragging && dragging.ghost && dragging.ghost.parentNode) { dragging.ghost.parentNode.removeChild(dragging.ghost); dragging.ghost = null; }
+    ['a', 'b', 'c'].forEach(function(j) { jarRefs[j].glass.classList.remove('dragging', 'drop-target', 'drop-hover'); });
     document.body.style.cursor = '';
   }
 
@@ -1098,10 +1031,7 @@ function renderTrial(phase, index) {
     if (winner) pour(fromJar, winner);
   }
 
-  function showStatus(text, color) {
-    statusBanner.style.color = color || '#868e96';
-    statusBanner.textContent = text;
-  }
+  function showStatus(text, color) { statusBanner.style.color = color || '#868e96'; statusBanner.textContent = text; }
 
   function updateUI() {
     var hasTarget = false;
@@ -1113,24 +1043,17 @@ function renderTrial(phase, index) {
       ref.glass.classList.toggle('target-hit', isTarget);
       if (isTarget) hasTarget = true;
     });
-
     var locked = hasTarget;
-
     ['a', 'b', 'c'].forEach(function(jar) {
       var ref = jarRefs[jar];
       ref.tap.disabled = locked || (cur[jar] === cap[jar]);
       ref.drain.disabled = locked || (cur[jar] === 0);
       ref.glass.classList.toggle('can-drag', cur[jar] > 0 && !locked);
     });
-
     resetBtn.disabled = locked || (cur.a === 0 && cur.b === 0 && cur.c === 0);
     doneBtn.disabled = !hasTarget;
-
-    if (hasTarget) {
-      showStatus('Цель достигнута! Нажмите «Готово».', '#2b8a3e');
-    } else if (statusBanner.textContent.indexOf('Цель достигнута') === 0) {
-      showStatus('');
-    }
+    if (hasTarget) showStatus('Цель достигнута! Нажмите «Готово».', '#2b8a3e');
+    else if (statusBanner.textContent.indexOf('Цель достигнута') === 0) showStatus('');
   }
 
   function checkSolved() {
@@ -1140,62 +1063,57 @@ function renderTrial(phase, index) {
   }
 
   function fill(jar) {
+    if (isTutorial && !tutCanDo('fill_' + jar)) return;
     if (isLocked() || cur[jar] === cap[jar] || st.submitting || st.animating) return;
     cur[jar] = cap[jar];
     st.log.push('fill_' + jar);
     updateUI(); checkSolved();
+    if (isTutorial) tutOnSuccess();
   }
 
   function empty(jar) {
+    if (isTutorial && !tutCanDo('empty_' + jar)) return;
     if (isLocked() || cur[jar] === 0 || st.submitting || st.animating) return;
     cur[jar] = 0;
     st.log.push('empty_' + jar);
     updateUI(); checkSolved();
+    if (isTutorial) tutOnSuccess();
   }
 
   function pour(from, to) {
+    if (isTutorial && !tutCanDo('pour_' + from + '_' + to)) return;
     if (isLocked() || cur[from] === 0 || cur[to] === cap[to] || st.submitting || st.animating) return;
     var amt = Math.min(cur[from], cap[to] - cur[to]);
     st.animating = true;
-
     var fromGlass = jarRefs[from].glass;
-    var toGlass = jarRefs[to].glass;
     var fromRect = fromGlass.getBoundingClientRect();
-    var toRect = toGlass.getBoundingClientRect();
+    var toRect = jarRefs[to].glass.getBoundingClientRect();
     var pourRight = toRect.left > fromRect.left;
-
     fromGlass.style.transition = 'transform 0.15s ease-out';
     fromGlass.style.transformOrigin = pourRight ? 'bottom right' : 'bottom left';
-    fromGlass.style.transform = pourRight
-      ? 'rotate(32deg) translateY(-6px)'
-      : 'rotate(-32deg) translateY(-6px)';
+    fromGlass.style.transform = pourRight ? 'rotate(32deg) translateY(-6px)' : 'rotate(-32deg) translateY(-6px)';
     fromGlass.style.zIndex = '5';
-
     setTimeout(function() {
       var fromEndPct = ((cur[from] - amt) / cap[from]) * 100;
       var toEndPct = ((cur[to] + amt) / cap[to]) * 100;
       jarRefs[from].water.style.height = fromEndPct + '%';
       jarRefs[to].water.style.height = toEndPct + '%';
     }, 100);
-
-    setTimeout(function() {
-      fromGlass.style.transform = '';
-    }, 350);
-
+    setTimeout(function() { fromGlass.style.transform = ''; }, 350);
     setTimeout(function() {
       fromGlass.style.transition = '';
       fromGlass.style.transformOrigin = '';
       fromGlass.style.zIndex = '';
-      cur[from] -= amt;
-      cur[to] += amt;
+      cur[from] -= amt; cur[to] += amt;
       st.log.push('pour_' + from + '_' + to);
       st.animating = false;
-      updateUI();
-      checkSolved();
+      updateUI(); checkSolved();
+      if (isTutorial) tutOnSuccess();
     }, 500);
   }
 
   function reset() {
+    if (isTutorial) return;
     if (isLocked() || st.submitting || st.animating) return;
     cur = { a: 0, b: 0, c: 0 };
     st.log.push('RESET');
@@ -1207,17 +1125,16 @@ function renderTrial(phase, index) {
       st.skipArmed = true;
       skipBtn.textContent = 'Точно пропустить? Нажмите ещё раз';
       skipBtn.className = 'btn btn-red';
-      setTimeout(function() {
-        st.skipArmed = false;
-        if (!st.submitting) {
-          skipBtn.textContent = 'Пропустить задачу';
-          skipBtn.className = 'btn btn-gray';
-        }
-      }, 4000);
+      setTimeout(function() { st.skipArmed = false; if (!st.submitting) { skipBtn.textContent = 'Пропустить задачу'; skipBtn.className = 'btn btn-gray'; } }, 4000);
     } else finish(false);
   }
 
   function checkDone() {
+    if (isTutorial) {
+      if (!tutCanDo('done')) return;
+      tutOnSuccess();
+      return;
+    }
     if (st.submitting || st.animating) return;
     var ok = cur.a === task.target || cur.b === task.target || cur.c === task.target;
     if (!ok) return;
@@ -1228,22 +1145,15 @@ function renderTrial(phase, index) {
     if (st.submitting || st.animating) return;
     st.submitting = true;
     clearTimeout(skipTimer);
-
     var pathText = st.log.map(actionToText).join(' ');
     var rec = {
-      phase: phase,
-      original_task_id: task.original_id,
-      task_type: task.type,
-      solved: solved,
-      time_to_solve_ms: st.firstSolveTime,
-      total_time_ms: Math.round(performance.now() - startTime),
-      solution_path: pathText,
-      steps: st.log.length
+      phase: phase, original_task_id: task.original_id, task_type: task.type,
+      solved: solved, time_to_solve_ms: st.firstSolveTime, total_time_ms: Math.round(performance.now() - startTime),
+      solution_path: pathText, steps: st.log.length
     };
     EXP.data.trials.push(rec);
     if (task.type.indexOf('critical') === 0) EXP.data.critical_solved = solved;
     save();
-
     if (isPractice) {
       if (index + 1 < EXP.practiceTasks.length) renderTrial('practice', index + 1);
       else renderMainStart();
@@ -1259,10 +1169,17 @@ function renderTrial(phase, index) {
    ================================================================== */
 function renderMainStart() {
   EXP.debugState = { type: 'mainStart' };
-  show(el('div', { class: 'card center', style: 'margin:20px auto;' },
-    el('h2', { style: 'color:#2b8a3e;' }, 'Тренировка завершена!'),
-    el('p', null, 'Теперь переходим к основной серии задач.'),
-    el('button', { class: 'btn btn-green', onclick: function() { renderTrial('main', 0); } }, 'Начать основную серию')));
+  var card = el('div', { class: 'card center', style: 'margin:20px auto; max-width:600px;' },
+    el('h2', { style: 'color:#2b8a3e;' }, 'Тренировка завершена'),
+    el('p', { style: 'font-size:1.05em; line-height:1.55; margin-bottom:16px;' }, 'Вы освоили управление, и теперь начинается основная серия задач.'),
+    el('div', { style: 'background:#f8f9fa; border-left:4px solid #339af0; padding:12px 16px; border-radius:0 8px 8px 0; text-align:left; margin-bottom:20px;' },
+      el('div', { style: 'font-weight:600; color:#1864ab; margin-bottom:8px;' }, 'Напоминаем правила:'),
+      el('ul', { style: 'margin:0; padding-left:20px; line-height:1.55; font-size:0.95em;' },
+        el('li', { style: 'margin-bottom:8px;' }, 'Решайте задачи последовательно, одну за другой без перерывов.'),
+        el('li', { style: 'margin-bottom:8px;' }, 'Не обновляйте страницу браузера до самого конца, чтобы не потерять результаты.'),
+        el('li', null, 'Если забудете управление или запутаетесь, используйте памятку (i).'))),
+    el('button', { class: 'btn btn-green', onclick: function() { renderTrial('main', 0); } }, 'Начать основную серию'));
+  show(card);
 }
 
 function renderInsightDef() {
@@ -1270,46 +1187,23 @@ function renderInsightDef() {
   if (EXP.data.critical_solved === false) { renderDebriefing(); return; }
   EXP.scaleOrder = null;
   EXP.data.danek = { responses: {}, rt_start: performance.now() };
-
   show(el('div', { class: 'card', style: 'margin:20px auto;' },
-    el('h2', { style: 'font-size:1.4em; margin-bottom:16px;' },
-      'Специфика решения ',
-      el('span', { style: 'background:#fff0f0; color:#e03131; padding:2px 8px; border-radius:6px; border:1px solid #ffc9c9; font-weight:800;' }, 'последней'),
-      ' задачи'),
-    el('p', { style: 'font-size:1.05em; line-height:1.55;' },
-      'Сейчас вам предстоит оценить, насколько инсайтным было решение ',
-      el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
-      ' задачи. Сначала прочитайте короткое пояснение.'),
-    el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin:16px 0; line-height:1.5; font-size:0.95em;' },
-      el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML })),
-    el('div', { class: 'center', style: 'margin-top:16px;' },
-      el('button', { class: 'btn', onclick: function() { renderDanekScales(); } }, 'Перейти к оценке'))));
+    el('h2', { style: 'font-size:1.4em; margin-bottom:16px;' }, 'Специфика решения ', el('span', { style: 'background:#fff0f0; color:#e03131; padding:2px 8px; border-radius:6px; border:1px solid #ffc9c9; font-weight:800;' }, 'последней'), ' задачи'),
+    el('p', { style: 'font-size:1.05em; line-height:1.55;' }, 'Сейчас вам предстоит оценить, насколько инсайтным было решение ', el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'), ' задачи. Сначала прочитайте короткое пояснение.'),
+    el('div', { style: 'background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; margin:16px 0; line-height:1.5; font-size:0.95em;' }, el('p', { style: 'margin:0; text-align:justify;', html: INSIGHT_TEXT_HTML })),
+    el('div', { class: 'center', style: 'margin-top:16px;' }, el('button', { class: 'btn', onclick: function() { renderDanekScales(); } }, 'Перейти к оценке'))));
 }
 
 function renderDanekScales() {
   EXP.debugState = { type: 'danek' };
   if (EXP.data.critical_solved === false) { renderDebriefing(); return; }
-
-  if (!EXP.scaleOrder) {
-    var fixedScale = DANEK_SCALES.find(function(s) { return s.fixed; });
-    var otherScales = DANEK_SCALES.filter(function(s) { return !s.fixed; });
-    EXP.scaleOrder = [fixedScale].concat(shuffle(otherScales));
-  }
+  if (!EXP.scaleOrder) { var fixedScale = DANEK_SCALES.find(function(s) { return s.fixed; }); var otherScales = DANEK_SCALES.filter(function(s) { return !s.fixed; }); EXP.scaleOrder = [fixedScale].concat(shuffle(otherScales)); }
   if (!EXP.data.danek.responses) EXP.data.danek.responses = {};
   if (!EXP.data.danek.rt_start) EXP.data.danek.rt_start = performance.now();
-
-  var cards = [];
-  var container = el('div', null);
+  var cards = []; var container = el('div', null);
   var infoBtn = el('button', { class: 'btn-icon', title: 'Что такое инсайт?', html: INFO_SVG, onclick: showInsightModal });
   var statusBanner = el('div', { class: 'status-banner' });
-
-  var headerInfo = el('div', { class: 'header-info' },
-    el('div', { class: 'header-top', style: 'margin-bottom:0;' },
-      el('h3', null, 'Оценка решения'),
-      el('div', { style: 'display:flex; gap:6px;' }, infoBtn)
-    )
-  );
-
+  var headerInfo = el('div', { class: 'header-info' }, el('div', { class: 'header-top', style: 'margin-bottom:0;' }, el('h3', null, 'Оценка решения'), el('div', { style: 'display:flex; gap:6px;' }, infoBtn)));
   EXP.scaleOrder.forEach(function(scale) {
     var card = el('div', { class: 'scale-card' });
     card.appendChild(el('div', { class: 'scale-text', html: scale.text }));
@@ -1324,44 +1218,24 @@ function renderDanekScales() {
     container.appendChild(card);
     cards.push({ scale: scale, card: card });
   });
-
   var submit = function() {
-    var firstUnanswered = null;
-    var unansweredCount = 0;
+    var firstUnanswered = null; var unansweredCount = 0;
     cards.forEach(function(item) {
       var sel = document.querySelector('input[name="' + item.scale.id + '"]:checked');
-      if (!sel) {
-        item.card.classList.add('unanswered');
-        if (!firstUnanswered) firstUnanswered = item.card;
-        unansweredCount++;
-      } else {
-        item.card.classList.remove('unanswered');
-        EXP.data.danek.responses[item.scale.id] = parseInt(sel.value, 10);
-      }
+      if (!sel) { item.card.classList.add('unanswered'); if (!firstUnanswered) firstUnanswered = item.card; unansweredCount++; }
+      else { item.card.classList.remove('unanswered'); EXP.data.danek.responses[item.scale.id] = parseInt(sel.value, 10); }
     });
-    if (unansweredCount > 0) {
-      statusBanner.style.color = '#c92a2a';
-      statusBanner.textContent = 'Ответьте на все вопросы — без ответа: ' + unansweredCount;
-      if (firstUnanswered) firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
+    if (unansweredCount > 0) { statusBanner.style.color = '#c92a2a'; statusBanner.textContent = 'Ответьте на все вопросы — без ответа: ' + unansweredCount; if (firstUnanswered) firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     statusBanner.textContent = '';
     EXP.data.danek.presentation_order = EXP.scaleOrder.map(function(s) { return s.id; }).join(' -> ');
     EXP.data.danek.rt = Math.round(performance.now() - EXP.data.danek.rt_start);
     save();
     renderDebriefing();
   };
-
-  show(el('div', { class: 'card' },
-    headerInfo,
-    el('p', { style: 'font-size:0.95em; margin-bottom:16px;' },
-      'Вспомните, какие чувства вы испытывали при решении ',
-      el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'),
-      ' задачи, и оцените приведенные ниже утверждения.'),
-    statusBanner,
-    container,
-    el('div', { class: 'center', style: 'margin-top:16px;' },
-      el('button', { class: 'btn', onclick: submit }, 'Завершить'))));
+  show(el('div', { class: 'card' }, headerInfo,
+    el('p', { style: 'font-size:0.95em; margin-bottom:16px;' }, 'Вспомните, какие чувства вы испытывали при решении ', el('span', { style: 'font-weight:bold; color:#e03131;' }, 'последней'), ' задачи, и оцените приведенные ниже утверждения.'),
+    statusBanner, container,
+    el('div', { class: 'center', style: 'margin-top:16px;' }, el('button', { class: 'btn', onclick: submit }, 'Завершить'))));
 }
 
 function renderDebriefing() {
@@ -1369,132 +1243,66 @@ function renderDebriefing() {
   EXP.finished = true;
   if (!EXP.data.finished_at) EXP.data.finished_at = new Date().toISOString();
   save();
-
   var statusBox = el('div', { id: 'send-status' });
   var actionBox = el('div', { style: 'margin-top:18px; display:flex; justify-content:center;' });
-
   show(el('div', { class: 'card center', style: 'margin:20px auto;' },
     el('h2', { style: 'font-size:1.5em;' }, 'Спасибо за участие!'),
     el('p', { style: 'color:#495057; margin-bottom:0;' }, 'Исследование завершено. Ваши ответы записаны.'),
-    statusBox,
-    actionBox));
-
-  function onFinish() {
-    EXP.finished = true;
-    clearAllStorage();
-    location.reload();
-  }
-
-  function showFinishButton() {
-    actionBox.innerHTML = '';
-    actionBox.appendChild(el('button', { class: 'btn btn-green', style: 'min-width:220px;', onclick: onFinish }, 'Завершить'));
-  }
-
-  function showSending() {
-    statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; color:#868e96; font-size:0.9em; text-align:center;';
-    statusBox.textContent = 'Отправка данных…';
-    actionBox.innerHTML = '';
-  }
-
+    statusBox, actionBox));
+  function onFinish() { EXP.finished = true; clearAllStorage(); location.reload(); }
+  function showFinishButton() { actionBox.innerHTML = ''; actionBox.appendChild(el('button', { class: 'btn btn-green', style: 'min-width:220px;', onclick: onFinish }, 'Завершить')); }
+  function showSending() { statusBox.innerHTML = ''; statusBox.style.cssText = 'display:block; margin-top:20px; color:#868e96; font-size:0.9em; text-align:center;'; statusBox.textContent = 'Отправка данных…'; actionBox.innerHTML = ''; }
   function showSuccess() {
-    statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
+    statusBox.innerHTML = ''; statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
     statusBox.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; gap:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Данные успешно отправлены экспериментатору</span></div>';
     showFinishButton();
   }
-
   function showDownloadComplete() {
-    statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
+    statusBox.innerHTML = ''; statusBox.style.cssText = 'display:block; margin-top:20px; padding:14px 18px; background:#ebfbee; border-radius:10px; border-left:4px solid #40c057; color:#2b8a3e; font-size:0.95em; font-weight:500; text-align:center;';
     statusBox.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; gap:10px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Файл с данными сохранён</span></div>';
     showFinishButton();
   }
-
   function showFailure() {
-    statusBox.innerHTML = '';
-    statusBox.style.cssText = 'display:block; margin-top:20px; padding:16px 18px; background:#fff5f5; border-radius:10px; border-left:4px solid #e03131; text-align:left;';
+    statusBox.innerHTML = ''; statusBox.style.cssText = 'display:block; margin-top:20px; padding:16px 18px; background:#fff5f5; border-radius:10px; border-left:4px solid #e03131; text-align:left;';
     statusBox.innerHTML = '<div style="display:flex; align-items:flex-start; gap:12px;"><div style="flex-shrink:0; color:#e03131; margin-top:1px;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div style="flex:1;"><div style="font-weight:600; color:#c92a2a; margin-bottom:6px; font-size:0.98em; line-height:1.3;">Отправка не удалась</div><div style="color:#212529; line-height:1.5; font-size:0.9em;">Скачайте данные и отправьте их экспериментатору.</div></div></div>';
-
     actionBox.innerHTML = '';
     var btn = el('button', { class: 'btn', style: 'min-width:220px;' }, 'Скачать данные');
     btn.addEventListener('click', function() { downloadData(); showDownloadComplete(); });
     actionBox.appendChild(btn);
   }
-
   showSending();
-
   var keyOk = WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.indexOf('ВСТАВЬТЕ') !== 0 && /^[0-9a-f-]{30,}$/i.test(WEB3FORMS_ACCESS_KEY);
-
-  if (!keyOk) {
-    console.error('[Web3Forms] Ключ не настроен.');
-    showFailure();
-    return;
-  }
-
+  if (!keyOk) { console.error('[Web3Forms] Ключ не настроен.'); showFailure(); return; }
   var csvWithBom = '\uFEFF' + buildCSV();
   var fileName = makeCSVFilename();
   var base64 = utf8ToBase64(csvWithBom);
-
   var primaryPayload = {
-    access_key: WEB3FORMS_ACCESS_KEY,
-    subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
-    from_name: 'Эксперимент «Сосуды»',
-    email: 'noreply@web3forms.com',
-    group: String(EXP.data.group),
-    participant_id: EXP.data.participant_id,
+    access_key: WEB3FORMS_ACCESS_KEY, subject: 'Эксперимент «Сосуды» — группа ' + EXP.data.group,
+    from_name: 'Эксперимент «Сосуды»', email: 'noreply@web3forms.com',
+    group: String(EXP.data.group), participant_id: EXP.data.participant_id,
     full_name: (EXP.data.demographics && EXP.data.demographics.full_name) || '',
-    attachment: base64,
-    attachment_name: fileName,
-    csv_content: csvWithBom
+    attachment: base64, attachment_name: fileName, csv_content: csvWithBom
   };
-
   function doFetch(payload) {
-    return fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function(r) {
+    return fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function(r) {
       return r.json().then(function(data) { return { ok: r.ok, status: r.status, data: data }; }).catch(function() { return { ok: r.ok, status: r.status, data: null }; });
     });
   }
-
   console.log('[Web3Forms] Отправка данных, группа', EXP.data.group, ', файл', fileName);
-
   doFetch(primaryPayload)
     .then(function(res) {
-      if (res.ok && res.data && res.data.success === true) {
-        console.log('[Web3Forms] OK (with attachment)', res.data);
-        showSuccess();
-        return null;
-      }
+      if (res.ok && res.data && res.data.success === true) { console.log('[Web3Forms] OK (with attachment)', res.data); showSuccess(); return null; }
       console.warn('[Web3Forms] Первичная отправка не удалась, пробуем без attachment', res);
-      var fallbackPayload = {
-        access_key: primaryPayload.access_key,
-        subject: primaryPayload.subject,
-        from_name: primaryPayload.from_name,
-        email: primaryPayload.email,
-        group: primaryPayload.group,
-        participant_id: primaryPayload.participant_id,
-        full_name: primaryPayload.full_name,
-        csv_content: csvWithBom
-      };
+      var fallbackPayload = { access_key: primaryPayload.access_key, subject: primaryPayload.subject, from_name: primaryPayload.from_name, email: primaryPayload.email, group: primaryPayload.group, participant_id: primaryPayload.participant_id, full_name: primaryPayload.full_name, csv_content: csvWithBom };
       return doFetch(fallbackPayload);
     })
     .then(function(res) {
       if (res === null) return;
-      if (res.ok && res.data && res.data.success === true) {
-        console.log('[Web3Forms] OK (fallback text)', res.data);
-        showSuccess();
-        return;
-      }
+      if (res.ok && res.data && res.data.success === true) { console.log('[Web3Forms] OK (fallback text)', res.data); showSuccess(); return; }
       console.error('[Web3Forms] Обе отправки не удались', res);
       showFailure();
     })
-    .catch(function(err) {
-      console.error('[Web3Forms] Ошибка сети', err);
-      showFailure();
-    });
+    .catch(function(err) { console.error('[Web3Forms] Ошибка сети', err); showFailure(); });
 }
 
 function downloadData() {
@@ -1502,17 +1310,12 @@ function downloadData() {
   var blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
-  a.href = url;
-  a.download = makeCSVFilename();
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  a.href = url; a.download = makeCSVFilename();
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
-window.addEventListener('beforeunload', function(e) {
-  if (!EXP.finished) { e.preventDefault(); e.returnValue = ''; }
-});
+window.addEventListener('beforeunload', function(e) { if (!EXP.finished) { e.preventDefault(); e.returnValue = ''; } });
 
 init();
 </script>
