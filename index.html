@@ -111,16 +111,7 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal-content { background: #fff; border-radius: 10px; padding: 20px 24px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; animation: slideUp 0.2s ease-out; }
-.modal-close {
-  position: absolute; top: 8px; right: 12px;
-  background: none; border: none;
-  color: #868e96; cursor: pointer;
-  border-radius: 4px;
-  width: 30px; height: 30px;
-  padding: 0;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.15s, color 0.15s;
-}
+.modal-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #868e96; cursor: pointer; border-radius: 4px; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s; }
 .modal-close:hover { background: #f1f3f5; color: #212529; }
 .modal-close svg { display: block; }
 
@@ -145,7 +136,6 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   background-color: #40c057 !important;
 }
 
-/* Отключаем подсветку решения в режиме обучения — визуал идёт только через tutorial-target */
 body.tutorial-mode .jar-glass.target-hit {
   box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
 }
@@ -162,32 +152,41 @@ body.tutorial-mode .jar-glass.drop-target {
   50%      { box-shadow: 0 0 0 6px #fff, 0 0 0 14px rgba(116,192,252,0.3); }
 }
 
+/* Компактный тултип: широкий, до 2 строк на десктопе, клики сквозь плашку */
 .tutorial-tooltip {
   position: fixed;
-  bottom: 30px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   background: #fff;
-  border-radius: 12px;
-  padding: 18px 22px;
-  max-width: 520px;
-  width: calc(100% - 40px);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  width: fit-content;
+  min-width: 200px;
+  max-width: 600px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
   z-index: 1002;
-  text-align: center;
-  border: 2px solid #74c0fc;
+  border: 1.5px solid #74c0fc;
+  pointer-events: none;
 }
 
 .tutorial-tooltip-text {
-  font-size: 1em;
-  line-height: 1.5;
-  margin-bottom: 14px;
+  font-size: 0.9em;
+  line-height: 1.35;
+  margin-bottom: 8px;
   color: #212529;
   text-align: left;
 }
 
+.tutorial-tooltip-text:last-child { margin-bottom: 0; }
+
 .tutorial-tooltip .btn {
-  min-width: 140px;
+  min-width: 100px;
+  padding: 7px 16px;
+  font-size: 0.9em;
+  display: block;
+  margin: 0 auto;
+  pointer-events: auto;
 }
 
 #send-status { display: none; margin-top: 20px; }
@@ -202,7 +201,22 @@ body.tutorial-mode .jar-glass.drop-target {
   .scale-card { flex-direction: column; align-items: stretch; gap: 8px; }
   .scale-text { margin-bottom: 8px; }
   .radio-group { justify-content: flex-start; max-width: 100%; }
-  .tutorial-tooltip { bottom: 20px; padding: 14px 16px; }
+  .tutorial-tooltip {
+    bottom: 12px;
+    padding: 8px 12px;
+    max-width: calc(100vw - 16px);
+    min-width: 160px;
+  }
+  .tutorial-tooltip-text {
+    font-size: 0.85em;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .tutorial-tooltip .btn {
+    padding: 6px 14px;
+    font-size: 0.85em;
+    min-width: 90px;
+  }
 }
 
 #debug-next-btn { position: fixed; bottom: 10px; right: 10px; z-index: 9999; background: #f59f00; color: white; border: none; padding: 8px 16px; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
@@ -306,18 +320,31 @@ var INSIGHT_TEXT_HTML = '<strong>Инсайт</strong> — это чувство
 var TUTORIAL_TASK = { original_id: 0, a: 3, b: 10, c: 5, target: 8, type: 'tutorial' };
 
 var TUTORIAL_STEPS = [
-  { type: 'info', targets: ['header'], text: 'Перед вами три пустых кувшина разной вместимости (A, B и C). Ваша цель — отмерить 8 литров воды так, чтобы они оказались в одном из кувшинов.', button: 'Понятно' },
-  { type: 'action', targets: ['tapA'], expect: 'fill_a', text: 'Чтобы наполнить кувшин водой, нажмите на значок крана над ним. Наполните кувшин A.' },
-  { type: 'info', targets: ['glassA'], text: 'Цифры 3/3 показывают текущий объем воды и общую вместимость. Кувшин A рассчитан на 3 литра и сейчас полностью заполнен.', button: 'Понятно' },
-  { type: 'action', targets: ['glassA', 'glassB'], expect: 'pour_a_b', text: 'Теперь перелейте воду из кувшина A в кувшин B. Для этого наведите курсор на кувшин A, зажмите левую кнопку мыши и перетащите его на кувшин B.' },
-  { type: 'action', targets: ['tapA'], expect: 'fill_a', text: 'В кувшине B теперь 3 литра. Наполните кувшин A еще раз, нажав на кран.' },
-  { type: 'action', targets: ['drainA'], expect: 'empty_a', text: 'Предположим, эта вода оказалась лишней. Чтобы вылить воду из кувшина, нажмите на значок слива под ним. Опустошите кувшин A.' },
-  { type: 'action', targets: ['tapC'], expect: 'fill_c', text: 'Чтобы получить 8 литров в кувшине B, не хватает еще 5 литров. Наполните кувшин C.' },
-  { type: 'action', targets: ['glassC', 'glassB'], expect: 'pour_c_b', text: 'Перелейте воду из кувшина C в кувшин B.' },
-  { type: 'info', targets: ['glassB'], text: 'Отлично! В кувшине B ровно 8 литров — задача решена.', button: 'Понятно' },
-  { type: 'action', targets: ['infoBtn'], expect: 'info_opened', text: 'Во время самостоятельной работы вы в любой момент можете открыть краткую памятку с правилами. Нажмите на значок i.' },
-  { type: 'info', targets: ['resetBtn'], text: 'Если вы запутаетесь в решении, нажмите на значок ↺. Он выльет воду из всех кувшинов и позволит начать текущую задачу заново.', button: 'Понятно' },
-  { type: 'action', targets: ['doneBtn'], expect: 'done', text: 'Когда нужный объем воды будет отмерен, внизу появится кнопка Готово. После нажатия на нее вы сразу перейдете к следующей задаче. Нажмите Готово, чтобы начать 3 тренировочные задачи.' }
+  { type: 'info', targets: ['header'],
+    text: 'Перед вами три пустых кувшина разной вместимости (A, B и C). Ваша цель — отмерить 8 литров воды так, чтобы они оказались в одном из кувшинов.',
+    button: 'Понятно' },
+  { type: 'action', targets: ['tapA'], expect: 'fill_a',
+    text: 'Нажмите на кран над Кувшином A, чтобы наполнить его.' },
+  { type: 'action', targets: ['glassA', 'glassB'], expect: 'pour_a_b',
+    text: 'Кувшин A полон (3 / 3 л). Перетащите его на Кувшин B, зажав левой кнопкой мыши.' },
+  { type: 'action', targets: ['tapA'], expect: 'fill_a',
+    text: 'В Кувшине B теперь 3 л. Наполните Кувшин A еще раз через кран.' },
+  { type: 'action', targets: ['drainA'], expect: 'empty_a',
+    text: 'Нажмите на значок слива под Кувшином A, чтобы вылить лишнюю воду.' },
+  { type: 'action', targets: ['tapC'], expect: 'fill_c',
+    text: 'В Кувшине B не хватает еще 5 литров. Наполните кувшин C.' },
+  { type: 'action', targets: ['glassC', 'glassB'], expect: 'pour_c_b',
+    text: 'Перелейте воду из кувшина C в кувшин B.' },
+  { type: 'info', targets: ['glassB'],
+    text: 'Отлично! В кувшине B ровно 8 литров — задача решена.',
+    button: 'Понятно' },
+  { type: 'action', targets: ['infoBtn'], expect: 'info_opened',
+    text: 'Во время самостоятельной работы вы в любой момент можете открыть краткую памятку с правилами. Нажмите на значок i.' },
+  { type: 'info', targets: ['resetBtn'],
+    text: 'Если запутаетесь, нажмите ↻ — это сольет воду из всех кувшинов.',
+    button: 'Понятно' },
+  { type: 'action', targets: ['doneBtn'], expect: 'done',
+    text: 'Нажмите «Готово», чтобы перейти к 3 тренировочным задачам.' }
 ];
 
 var TUT = { active: false, step: 0, refs: null, overlay: null, tooltip: null };
@@ -723,7 +750,7 @@ function renderInstruction() {
     el('p', { style: 'font-size:1.05em; line-height:1.55; margin-bottom:16px;' },
       'Сейчас вы пройдете короткое обучение с подсказками, чтобы освоить управление. Важно перед началом:'),
     el('ul', { style: 'margin:0 0 20px 0; padding-left:20px; line-height:1.6; font-size:0.95em;' },
-      el('li', { style: 'margin-bottom:10px;' }, el('strong', null, 'Всё исследование займет около 30 минут'), ' — пожалуйста, проходите его целиком, без длинных пауз.'),
+      el('li', { style: 'margin-bottom:10px;' }, el('strong', null, 'Всё исследование займет около 30 минут'), ' — пожалуйста, проходите его целиком, без пауз.'),
       el('li', null, el('strong', null, 'Во время работы нельзя перезагружать или закрывать вкладку браузера'), ', иначе ваши ответы будут потеряны.')),
     el('div', { class: 'center', style: 'margin-top:20px;' },
       el('button', { class: 'btn', onclick: function() { renderTutorial(); } }, 'Начать обучение')));
@@ -732,7 +759,7 @@ function renderInstruction() {
 
 function showInstructionsModal() {
   if (document.querySelector('.modal-overlay')) return;
-  var isTutorialStep10 = TUT.active && TUT.step === 9;
+  var isTutorialStep10 = TUT.active && TUT.step === 8;
   var overlay = el('div', { class: 'modal-overlay' });
   overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
 
@@ -768,7 +795,7 @@ function showInstructionsModal() {
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     document.removeEventListener('keydown', onEsc);
     if (isTutorialStep10) {
-      setTimeout(function() { if (TUT.active && TUT.step === 9) tutorialNextStep(); }, 100);
+      setTimeout(function() { if (TUT.active && TUT.step === 8) tutorialNextStep(); }, 100);
     }
   }
   function onEsc(e) { if (e.key === 'Escape') close(); }
@@ -1072,7 +1099,6 @@ function renderTrial(phase, index) {
       ref.label.textContent = cur[jar] + ' / ' + cap[jar];
       ref.water.style.height = ((cur[jar] / cap[jar]) * 100) + '%';
       var isTarget = (cur[jar] === task.target);
-      // В режиме обучения target-hit не ставим — визуал через tutorial-target и tutorial-mode CSS
       ref.glass.classList.toggle('target-hit', isTarget && !isTutorial);
       if (isTarget) hasTarget = true;
     });
