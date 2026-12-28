@@ -10,7 +10,7 @@
 body, input, button, select, textarea { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-size: 15px; }
 body.dragging-active { overflow: hidden; touch-action: none; }
-.screen { display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 5vh 10px 10px; }
+.screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 4vh 10px 10vh; }
 .card { background: #fff; border-radius: 10px; padding: 20px 24px; border: 1px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; max-width: 750px; margin: 0 auto; position: relative; }
 .center { text-align: center; }
 h2, h3, .scale-text, .balance-text { text-wrap: balance; }
@@ -191,6 +191,7 @@ body.tutorial-mode .jar-glass.drop-target {
 #send-status { display: none; margin-top: 20px; }
 
 @media (max-width: 700px) {
+  .screen { padding: 2vh 10px 6vh; }
   .jars-stage { gap: 12px; }
   .jar-wrapper { width: 100px; }
   .jar-tap { width: 42px; height: 58px; }
@@ -203,8 +204,9 @@ body.tutorial-mode .jar-glass.drop-target {
   .tutorial-tooltip {
     bottom: 12px;
     padding: 8px 12px;
-    max-width: calc(100vw - 16px);
-    min-width: 160px;
+    width: calc(100vw - 24px);
+    min-width: 0;
+    max-width: calc(100vw - 24px);
   }
   .tutorial-tooltip-text {
     font-size: 0.85em;
@@ -233,8 +235,8 @@ body.tutorial-mode .jar-glass.drop-target {
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -891,7 +893,6 @@ function showTutorialStep() {
   }
   document.body.appendChild(tooltip);
 
-  // Позиционирование тултипа над целевым элементом (для последнего шага с кнопкой «Готово»)
   if (step.tooltipPosition === 'top' && step.targets && step.targets.length) {
     var targetEl = TUT.refs.targets[step.targets[0]];
     if (targetEl) {
@@ -902,7 +903,6 @@ function showTutorialStep() {
   }
 
   TUT.tooltip = tooltip;
-
   updateTutorialLocks();
 }
 
@@ -1068,7 +1068,6 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === fromJar) return;
       if (cur[j] >= cap[j]) return;
-      // В обучении разрешаем только тот перелив, который ожидается текущим шагом
       if (isTutorial && !tutCanDo('pour_' + fromJar + '_' + j)) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
       if (!rectsOverlap(ghostRect, r)) return;
