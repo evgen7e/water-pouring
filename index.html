@@ -1145,7 +1145,9 @@ function renderTrial(phase, index) {
     document.body.appendChild(g);
     dragging.ghost = g;
     jarRefs[dragging.jar].glass.classList.add('dragging');
-    ['a', 'b', 'c'].forEach(function(j) { if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target'); });
+    if (!isTutorial) {
+      ['a', 'b', 'c'].forEach(function(j) { if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target'); });
+    }
     document.body.style.cursor = 'grabbing';
 
     // In tutorial: as soon as user grabs source, remove its highlight and BLINK the target
