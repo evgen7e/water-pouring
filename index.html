@@ -152,7 +152,6 @@ body.tutorial-mode .jar-glass.drop-target {
   50%      { box-shadow: 0 0 0 6px #fff, 0 0 0 14px rgba(116,192,252,0.3); }
 }
 
-/* Компактный тултип: широкий, до 2 строк на десктопе, клики сквозь плашку */
 .tutorial-tooltip {
   position: fixed;
   bottom: 24px;
@@ -234,8 +233,8 @@ body.tutorial-mode .jar-glass.drop-target {
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
-var RESEARCHER_EMAIL = 'researcher@example.com';
+var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
+var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -343,7 +342,7 @@ var TUTORIAL_STEPS = [
   { type: 'info', targets: ['resetBtn'],
     text: 'Если запутаетесь, нажмите ↻ — это сольет воду из всех кувшинов.',
     button: 'Понятно' },
-  { type: 'action', targets: ['doneBtn'], expect: 'done',
+  { type: 'action', targets: ['doneBtn'], expect: 'done', tooltipPosition: 'top',
     text: 'Нажмите «Готово», чтобы перейти к 3 тренировочным задачам.' }
 ];
 
@@ -891,6 +890,17 @@ function showTutorialStep() {
     tooltip.appendChild(btn);
   }
   document.body.appendChild(tooltip);
+
+  // Позиционирование тултипа над целевым элементом (для последнего шага с кнопкой «Готово»)
+  if (step.tooltipPosition === 'top' && step.targets && step.targets.length) {
+    var targetEl = TUT.refs.targets[step.targets[0]];
+    if (targetEl) {
+      var rect = targetEl.getBoundingClientRect();
+      var distFromBottom = window.innerHeight - rect.top;
+      tooltip.style.bottom = (distFromBottom + 12) + 'px';
+    }
+  }
+
   TUT.tooltip = tooltip;
 
   updateTutorialLocks();
@@ -1058,6 +1068,8 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) {
       if (j === fromJar) return;
       if (cur[j] >= cap[j]) return;
+      // В обучении разрешаем только тот перелив, который ожидается текущим шагом
+      if (isTutorial && !tutCanDo('pour_' + fromJar + '_' + j)) return;
       var r = jarRefs[j].glass.getBoundingClientRect();
       if (!rectsOverlap(ghostRect, r)) return;
       var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
