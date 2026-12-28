@@ -10,7 +10,7 @@
 body, input, button, select, textarea { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 body { margin: 0; background: #f8f9fa; color: #212529; line-height: 1.4; font-size: 15px; }
 body.dragging-active { overflow: hidden; touch-action: none; }
-.screen { display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 5vh 10px 10px; }
+.screen { display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 8vh 10px 10px; }
 .card { background: #fff; border-radius: 10px; padding: 20px 24px; border: 1px solid #dee2e6; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; max-width: 750px; margin: 0 auto; position: relative; }
 .center { text-align: center; }
 h2, h3, .scale-text, .balance-text { text-wrap: balance; }
@@ -154,7 +154,8 @@ body.tutorial-mode .jar-glass.drop-target {
 
 .tutorial-tooltip {
   position: fixed;
-  bottom: 24px;
+  top: auto;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   background: #fff;
@@ -191,7 +192,7 @@ body.tutorial-mode .jar-glass.drop-target {
 #send-status { display: none; margin-top: 20px; }
 
 @media (max-width: 700px) {
-  .screen { padding: 2vh 10px 6vh; }
+  .screen { padding: 4vh 10px 10px; }
   .jars-stage { gap: 12px; }
   .jar-wrapper { width: 100px; }
   .jar-tap { width: 42px; height: 58px; }
@@ -202,7 +203,6 @@ body.tutorial-mode .jar-glass.drop-target {
   .scale-text { margin-bottom: 8px; }
   .radio-group { justify-content: flex-start; max-width: 100%; }
   .tutorial-tooltip {
-    bottom: 12px;
     padding: 8px 12px;
     width: calc(100vw - 24px);
     min-width: 0;
@@ -235,8 +235,8 @@ body.tutorial-mode .jar-glass.drop-target {
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -344,11 +344,12 @@ var TUTORIAL_STEPS = [
   { type: 'info', targets: ['resetBtn'],
     text: 'Если запутаетесь, нажмите ↻ — это сольет воду из всех кувшинов.',
     button: 'Понятно' },
-  { type: 'action', targets: ['doneBtn'], expect: 'done', tooltipPosition: 'top',
+  { type: 'action', targets: ['doneBtn'], expect: 'done',
     text: 'Нажмите «Готово», чтобы перейти к 3 тренировочным задачам.' }
 ];
 
 var TUT = { active: false, step: 0, refs: null, overlay: null, tooltip: null };
+var _tutRepositionHandler = null;
 
 /* ==================================================================
    СОСТОЯНИЕ
@@ -869,6 +870,47 @@ function updateTutorialLocks() {
   TUT.refs.targets.doneBtn.disabled = ts.indexOf('doneBtn') < 0;
 }
 
+/* Позиционирование тултипа относительно кнопки «Готово»:
+   - последний шаг: над кнопкой с отступом 24px
+   - остальные: под кнопкой с отступом 24px (если не влезает — над кнопкой, если и там нет — прибиваем к низу) */
+function positionTutorialTooltip(tooltip, step) {
+  if (!tooltip) return;
+  var doneBtn = TUT.refs && TUT.refs.targets && TUT.refs.targets.doneBtn;
+  if (!doneBtn) {
+    tooltip.style.top = 'auto';
+    tooltip.style.bottom = '12px';
+    return;
+  }
+  var btnRect = doneBtn.getBoundingClientRect();
+  var ttHeight = tooltip.offsetHeight;
+  var gap = 24;
+  var vh = window.innerHeight;
+  var isLastStep = step.targets && step.targets.indexOf('doneBtn') >= 0;
+
+  if (isLastStep) {
+    // Над кнопкой
+    var topPos = btnRect.top - ttHeight - gap;
+    if (topPos < 10) topPos = 10;
+    tooltip.style.top = topPos + 'px';
+    tooltip.style.bottom = 'auto';
+  } else {
+    // Под кнопкой
+    var topPos = btnRect.bottom + gap;
+    if (topPos + ttHeight > vh - 10) {
+      // Не влезает снизу — над кнопкой
+      topPos = btnRect.top - ttHeight - gap;
+      if (topPos < 10) {
+        // И сверху не влезает — прибиваем к низу экрана
+        tooltip.style.top = 'auto';
+        tooltip.style.bottom = '12px';
+        return;
+      }
+    }
+    tooltip.style.top = topPos + 'px';
+    tooltip.style.bottom = 'auto';
+  }
+}
+
 function showTutorialStep() {
   cleanupTutorialUI();
   var step = TUTORIAL_STEPS[TUT.step];
@@ -893,17 +935,25 @@ function showTutorialStep() {
   }
   document.body.appendChild(tooltip);
 
-  if (step.tooltipPosition === 'top' && step.targets && step.targets.length) {
-    var targetEl = TUT.refs.targets[step.targets[0]];
-    if (targetEl) {
-      var rect = targetEl.getBoundingClientRect();
-      var distFromBottom = window.innerHeight - rect.top;
-      tooltip.style.bottom = (distFromBottom + 12) + 'px';
-    }
-  }
+  // Принудительный layout, чтобы получить корректный offsetHeight
+  void tooltip.offsetHeight;
+
+  positionTutorialTooltip(tooltip, step);
 
   TUT.tooltip = tooltip;
   updateTutorialLocks();
+
+  // Resize / scroll handler — пересчёт позиции тултипа
+  if (!_tutRepositionHandler) {
+    _tutRepositionHandler = function() {
+      if (TUT.tooltip && TUT.active) {
+        var s = TUTORIAL_STEPS[TUT.step];
+        if (s) positionTutorialTooltip(TUT.tooltip, s);
+      }
+    };
+    window.addEventListener('resize', _tutRepositionHandler);
+    document.addEventListener('scroll', _tutRepositionHandler, true);
+  }
 }
 
 function tutorialNextStep() {
@@ -923,6 +973,11 @@ function finishTutorial() {
   TUT.step = 0;
   TUT.refs = null;
   document.body.classList.remove('tutorial-mode');
+  if (_tutRepositionHandler) {
+    window.removeEventListener('resize', _tutRepositionHandler);
+    document.removeEventListener('scroll', _tutRepositionHandler, true);
+    _tutRepositionHandler = null;
+  }
   renderTrial('practice', 0);
 }
 
