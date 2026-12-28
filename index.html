@@ -124,15 +124,17 @@ h2 { color: #1864ab; margin-top: 0; margin-bottom: 12px; font-size: 1.4em; }
   pointer-events: auto;
 }
 
+/* Базовое выделение — элемент над оверлеем, белый фон. Без анимации. */
 .tutorial-target {
   position: relative !important;
   z-index: 1001 !important;
   background-color: #fff !important;
-  animation: tutorial-blink 1.5s ease-in-out infinite;
 }
+.tutorial-target.btn-green { background-color: #40c057 !important; }
 
-.tutorial-target.btn-green {
-  background-color: #40c057 !important;
+/* Мигание — только для action-элементов */
+.tutorial-target.blink {
+  animation: tutorial-blink 1.5s ease-in-out infinite;
 }
 
 body.tutorial-mode .jar-glass.target-hit {
@@ -145,6 +147,11 @@ body.tutorial-mode .jar-glass.drop-target {
   animation: none;
   box-shadow: inset 0 -5px 15px rgba(0,0,0,0.05), 0 8px 12px -3px rgba(0,0,0,0.15);
 }
+
+/* Увеличиваем зазоры в обучении, чтобы 12px-кольцо не наезжало на соседние элементы */
+body.tutorial-mode .jar-tap { margin-bottom: 12px; }
+body.tutorial-mode .jar-caption { margin-top: 16px; }
+body.tutorial-mode .jar-drain { margin-top: 16px; }
 
 @keyframes tutorial-blink {
   0%, 100% { box-shadow: 0 0 0 6px #fff, 0 0 0 12px #74c0fc; }
@@ -219,7 +226,6 @@ body.tutorial-mode .jar-glass.drop-target {
   }
 }
 
-/* На низких экранах убираем верхний отступ почти полностью */
 @media (max-height: 700px) {
   .screen { padding-top: 10px; }
 }
@@ -239,8 +245,8 @@ body.tutorial-mode .jar-glass.drop-target {
 // var WEB3FORMS_ACCESS_KEY = '49911395-fb45-4c8e-90c5-8909c35bd2a1';
 var WEB3FORMS_ACCESS_KEY = null;
 
-var RESEARCHER_NAME = 'Лазарева Наталья Юрьевна – к. псх. н., научный сотрудник лаборатории психологии мышления и инсайта, Федеральное государственное бюджетное учреждение науки Институт психологии Российской академии наук (ИП РАН)';
-var RESEARCHER_EMAIL = 'lazareva-researcher@yandex.ru';
+var RESEARCHER_NAME = 'Иванов Иван Иванович, доцент кафедры общей психологии МГУ им. М.В. Ломоносова';
+var RESEARCHER_EMAIL = 'researcher@example.com';
 
 var DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -853,15 +859,18 @@ function tutCanDragFrom(jar) {
 
 function tutOnSuccess() { tutorialNextStep(); }
 
-/* Переключить подсветку между сосудами (используется в переливах) */
-function tutSwitchHighlightTo(targetId) {
-  if (!TUT.refs) return;
-  ['glassA', 'glassB', 'glassC'].forEach(function(k) {
-    var n = TUT.refs.targets[k];
-    if (n && n.classList) n.classList.remove('tutorial-target');
-  });
-  var target = TUT.refs.targets[targetId];
-  if (target && target.classList) target.classList.add('tutorial-target');
+/* Установить подсветку. blink=true — с мигающей рамкой */
+function setTargetHighlight(el, shouldBlink) {
+  if (!el || !el.classList) return;
+  el.classList.add('tutorial-target');
+  if (shouldBlink) el.classList.add('blink');
+  else el.classList.remove('blink');
+}
+
+/* Снять подсветку полностью (и tint, и blink) */
+function clearTargetHighlight(el) {
+  if (!el || !el.classList) return;
+  el.classList.remove('tutorial-target', 'blink');
 }
 
 function cleanupTutorialUI() {
@@ -870,7 +879,7 @@ function cleanupTutorialUI() {
   if (TUT.refs) {
     Object.keys(TUT.refs.targets).forEach(function(k) {
       var n = TUT.refs.targets[k];
-      if (n && n.classList) n.classList.remove('tutorial-target');
+      if (n && n.classList) n.classList.remove('tutorial-target', 'blink');
     });
   }
 }
@@ -885,10 +894,6 @@ function updateTutorialLocks() {
   TUT.refs.targets.doneBtn.disabled = ts.indexOf('doneBtn') < 0;
 }
 
-/* Позиционирование тултипа:
-   - последний шаг (target = doneBtn): НАД кнопкой с gap 24px
-   - остальные шаги: центрируем НА кнопке «Готово» (перекрывает её, но не слив/подписи)
-   - если не влезает снизу — прижимаем к низу экрана */
 function positionTutorialTooltip(tooltip, step) {
   if (!tooltip) return;
   var doneBtn = TUT.refs && TUT.refs.targets && TUT.refs.targets.doneBtn;
@@ -909,7 +914,6 @@ function positionTutorialTooltip(tooltip, step) {
     tooltip.style.top = topPos + 'px';
     tooltip.style.bottom = 'auto';
   } else {
-    // Центр тултипа = центр кнопки «Готово» — перекрывает её
     var topPos = btnRect.top + btnRect.height / 2 - ttHeight / 2;
     if (topPos + ttHeight > vh - 10) topPos = vh - ttHeight - 10;
     if (topPos < 10) topPos = 10;
@@ -928,21 +932,16 @@ function showTutorialStep() {
     document.body.appendChild(TUT.overlay);
   }
 
-  // Определяем, шаг ли это перелива (pour_*)
   var isPour = step.expect && typeof step.expect === 'string' && step.expect.indexOf('pour_') === 0;
+  var shouldBlink = step.type === 'action';
 
   if (isPour) {
-    // Подсвечиваем ТОЛЬКО источник (первый в targets)
-    var sourceId = step.targets && step.targets.length ? step.targets[0] : null;
-    if (sourceId) {
-      var sourceEl = TUT.refs.targets[sourceId];
-      if (sourceEl && sourceEl.classList) sourceEl.classList.add('tutorial-target');
-    }
+    // source: blink + elevated. target: elevated, no blink.
+    setTargetHighlight(TUT.refs.targets[step.targets[0]], true);
+    setTargetHighlight(TUT.refs.targets[step.targets[1]], false);
   } else {
-    // Обычное поведение — подсветить все targets
     (step.targets || []).forEach(function(id) {
-      var t = TUT.refs.targets[id];
-      if (t && t.classList) t.classList.add('tutorial-target');
+      setTargetHighlight(TUT.refs.targets[id], shouldBlink);
     });
   }
 
@@ -1096,17 +1095,16 @@ function renderTrial(phase, index) {
       if (!dragging || dragging.jar !== jar) return;
       try { glass.releasePointerCapture(e.pointerId); } catch(err) {}
       if (dragging.started) {
-        var prevStep = TUT.step;
         var fromJar = dragging.jar;
         var ghostRect = getGhostRect();
         endDragVisual();
         dragging = null;
         performDrop(fromJar, ghostRect);
-        // Если перелив не удался (шаг не сменился) — вернуть подсветку на источник
-        if (isTutorial && TUT.step === prevStep) {
+        // Если перелив не удался (pour не запустился) — восстановить мигание на источнике
+        if (isTutorial && !st.animating) {
           var stepNow = TUTORIAL_STEPS[TUT.step];
           if (stepNow && typeof stepNow.expect === 'string' && stepNow.expect.indexOf('pour_' + fromJar + '_') === 0) {
-            tutSwitchHighlightTo('glass' + fromJar.toUpperCase());
+            setTargetHighlight(jarRefs[fromJar].glass, true);
           }
         }
       } else {
@@ -1115,15 +1113,15 @@ function renderTrial(phase, index) {
     });
     glass.addEventListener('pointercancel', function() {
       if (dragging && dragging.jar === jar) {
-        var started = dragging.started;
+        var wasStarted = dragging.started;
         var fromJar = dragging.jar;
         try { glass.releasePointerCapture(dragging.pointerId); } catch(err) {}
         endDragVisual();
         dragging = null;
-        if (isTutorial && started) {
+        if (isTutorial && wasStarted) {
           var stepNow = TUTORIAL_STEPS[TUT.step];
           if (stepNow && typeof stepNow.expect === 'string' && stepNow.expect.indexOf('pour_' + fromJar + '_') === 0) {
-            tutSwitchHighlightTo('glass' + fromJar.toUpperCase());
+            setTargetHighlight(jarRefs[fromJar].glass, true);
           }
         }
       }
@@ -1141,12 +1139,12 @@ function renderTrial(phase, index) {
     ['a', 'b', 'c'].forEach(function(j) { if (j !== dragging.jar && cur[j] < cap[j]) jarRefs[j].glass.classList.add('drop-target'); });
     document.body.style.cursor = 'grabbing';
 
-    // В обучении: как только начали тащить источник — переключаем мигание на цель
+    // В обучении: как только начали тащить источник — убираем с него подсветку
+    // (он "взят в руку"). Цель остаётся выделенной из оверлея без мигания.
     if (isTutorial) {
       var stepNow = TUTORIAL_STEPS[TUT.step];
       if (stepNow && typeof stepNow.expect === 'string' && stepNow.expect.indexOf('pour_' + dragging.jar + '_') === 0) {
-        var toJar = stepNow.expect.charAt(7);
-        tutSwitchHighlightTo('glass' + toJar.toUpperCase());
+        clearTargetHighlight(jarRefs[dragging.jar].glass);
       }
     }
   }
